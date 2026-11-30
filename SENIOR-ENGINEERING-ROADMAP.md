@@ -1,5 +1,5 @@
 # Senior engineering portfolio — delivery roadmap / Hoja de ruta
-Updated: 2026-11-30. **Plans below are NOT completed projects.**
+Updated: 2026-11-30. **This is a phased roadmap. The prototypes referenced below are implemented in source but are not production systems. Unchecked tasks are unfinished.**
 This document distinguishes reported professional experience from verifiable independent portfolio code. No employer code, confidential screenshots, customer data or invented outcomes may be included.
 
 ## Current public evidence / Evidencia disponible
@@ -9,8 +9,8 @@ This document distinguishes reported professional experience from verifiable ind
 | React / TypeScript | [Pulse Studio](labs/pulse-studio/) local API source and tests; browser-local interactive demo | Public demo is not a hosted PHP API; authentication and production readiness are not demonstrated |
 | Creative front-end | ThreadLab original SVG configurator and Playground | Design prototypes are not evidence of 3D rendering, checkout or live enterprise integrations |
 | CI/CD / accessibility | [Quality checklist](PORTFOLIO-QUALITY.md) and GitHub Actions | Automated checks do not guarantee WCAG conformity or real-user Core Web Vitals |
-| Angular 17+ / C# / .NET / SQL Server / xUnit / Azure | Professional experience reported by Daniela | **No publicly verified implementation located in this repository** |
-| Agentic AI | Practical developer-tool workflows reported by Daniela | **No independent secure agent implementation documented yet** |
+| Angular 17+ / C# / .NET / SQL Server / xUnit / Azure | [Operations Hub](labs/operations-hub/) local Angular 18 + ASP.NET Core 8 UI/API with xUnit source and CI | Local, in-memory prototype only; SQL Server, auth, Azure and enterprise deployment not built |
+| AI-assisted coding / agent workflows | Practical Codex, OpenCode and Claude workflows reported by Daniela; [read-only inspection prototype](labs/repo-review-agent/) with Python tests | Original prototype has no LLM or autonomous deployment; no claim of production agent capabilities |
 
 ## Phase 0 — Release and credibility
 - [ ] Validate canonical production URL `https://daniela-frias-creative-developer.pages.dev/en/` and ES counterpart at 390/768/1440px.
@@ -22,7 +22,7 @@ This document distinguishes reported professional experience from verifiable ind
 ## Phase 1 — Technical case studies (existing code)
 ### Forma Studio 2 — WordPress/PHP
 - [ ] Extend plugin with an admin triage screen, clear consent/retention and deletion policies, capability checks, secure settings and documented hook architecture.
-- [ ] Add repeatable tests for unauthorized requests, malformed input, duplicate submission and data deletion.
+- [x] Add administrator-only inquiry status transition and a real WP integration check for invalid status and unauthorized updates (duplicate handling and deletion pending).
 - [ ] Document threat model, WordPress nonce limitations and operational deployment considerations.
 - [ ] Consider an **isolated** WooCommerce inventory/API connector only after base plugin is safe and tested. No customer data.
 - [ ] Add verified screenshots and a case study: problem, constraints, implementation, trade-offs, tests and limitations.
@@ -35,20 +35,20 @@ This document distinguishes reported professional experience from verifiable ind
 
 ## Phase 2 — Enterprise application (NEW, not built)
 **Operations Hub:** Angular 17+ + reactive forms + C#/.NET 8+ API + SQL Server + xUnit + Azure deployment.
-- [ ] Define synthetic-data domain: work orders, assignees, status, audit log, approvals and role permissions.
+- [x] Define starter synthetic work-order domain, assignees and status validation (audit log, approvals and permissions still pending).
 - [ ] Design authenticated API contract (OpenAPI), database schema, validation strategy and architectural decision records.
-- [ ] Angular client: reusable accessible components, reactive forms, route guards, loading/error states.
-- [ ] ASP.NET Core API: well-scoped services, persistence, role-based authorization and safe request validation.
-- [ ] xUnit API tests, integration tests with disposable SQL database, E2E flows and CI.
+- [x] Add Angular 18 standalone work-order UI with reactive forms and loading/error states (route guards and full accessibility review pending).
+- [x] Add local ASP.NET Core 8 minimal API with in-memory state and request validation (persistence and auth still pending).
+- [x] Add xUnit tests for the validation/domain rules and a CI workflow (SQL integration and E2E flows pending).
 - [ ] Deployment with verified staging configuration and no real third-party personal data.
 - [ ] Case study with measured performance, security limitations and documented design trade-offs.
 
 ## Phase 3 — Original AI agent (NEW, not built)
 **Repo Review Agent:** TypeScript or Python; constrained tools; synthetic sample repository.
-- [ ] Read-only repository inspection and diagnostics using allowlisted tools.
+- [x] Add bounded read-only local repository inspection and deterministic diagnostics (no LLM execution).
 - [ ] Evidence-based proposals, patch previews and **human approval** before writes.
 - [ ] Prompt-injection safeguards, secret redaction, tool-scope boundaries, cost budgets and log controls.
-- [ ] Deterministic tests and evaluation cases; verify accuracy and failure handling.
+- [x] Add initial deterministic unit tests for redaction and file-system boundaries (broader eval harness pending).
 - [ ] Document that using Codex/OpenCode professionally is not the same as building a robust autonomous agent.
 
 ## Senior case-study template / Plantilla para cada caso
