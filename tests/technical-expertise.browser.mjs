@@ -16,8 +16,8 @@ try{
   await page.goto(url,{waitUntil:'networkidle'});
   const block=page.locator('.expertise-proof');
   check(await block.count()===1,url+' has exactly one expertise section');
-  check(await block.locator('article.expertise-proof-card').count()===4,url+' has four evidence categories');
-  check(await block.locator('a').count()===9,url+' has source/demo and engineering links');
+  check(await block.locator('article.expertise-proof-card').count()===6,url+' has six evidence categories');
+  check(await block.locator('a').count()===13,url+' has source/demo and engineering links');
   check((await block.locator('a[href*="/react-api-studio/"]').count())===1,url+' has real React demo');
   check((await block.locator('a[href*="/engineering/forma-studio/"]').count())===1,url+' has WordPress technical study');
   check((await block.locator('a[href*="/threadlab/"]').count())===1,url+' has creative front-end demo');
