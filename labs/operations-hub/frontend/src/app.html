@@ -1,0 +1,38 @@
+<main>
+  <p class="eyebrow">DF / ENGINEERING LAB / ANGULAR + .NET</p>
+  <h1>Operations <em>Hub.</em></h1>
+  <p>Local-only work-order prototype with fictional data. No authentication or production storage.</p>
+  <div class="layout">
+    <section aria-labelledby="new-title">
+      <h2 id="new-title">Create a work order</h2>
+      <form [formGroup]="form" (ngSubmit)="create()">
+        <label for="title">Title</label>
+        <input id="title" formControlName="title" type="text" maxlength="120" required>
+        <label for="assignee">Assignee</label>
+        <input id="assignee" formControlName="assignee" type="text" maxlength="100">
+        <button type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Create work order' }}</button>
+      </form>
+      @if (error()) { <p role="alert">{{ error() }}</p> }
+      <p class="hint">Local prototype: records reset when the API restarts.</p>
+    </section>
+    <section aria-labelledby="orders-title">
+      <h2 id="orders-title">Work orders</h2>
+      <button type="button" (click)="load()">Refresh</button>
+      @if (loading()) { <p role="status">Loading…</p> }
+      @if (!loading() && orders().length === 0) { <p>No orders found.</p> }
+      <ul>
+        @for (order of orders(); track order.id) {
+          <li>
+            <strong>{{ order.title }}</strong><span>{{ order.assignee }}</span>
+            <label [for]="'status-' + order.id">Status</label>
+            <select [id]="'status-' + order.id" [value]="order.status" (change)="changeStatus(order, $event)">
+              <option value="new">New</option>
+              <option value="in_progress">In progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</main>
