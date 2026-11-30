@@ -10,11 +10,17 @@
 
 Avoid distributing older Cloudflare deployment-preview URLs in CVs or job applications; verify the canonical deployment is current before updating external profiles.
 
+## AI-assisted engineering / Ingeniería asistida por IA
+
+Hands-on tools used in development workflows: **OpenAI Codex, OpenCode, Claude**, LLM-assisted code exploration, debugging, implementation drafting, testing, documentation and human-reviewed agent workflows. These are workflow skills, **not claimed certifications** or proof of production autonomous-agent engineering. An independently implemented [read-only repository inspection prototype](labs/repo-review-agent/) offers deterministic checks and tests; it does not call any LLM.
+
 ## Evidence — verified work versus concepts
 
 | Case | Public implementation / evidence | Boundary |
 |---|---|---|
 | [Forma Studio](labs/forma-studio/) | Independent WordPress/PHP plugin, form validation, CPT, administrator-restricted REST and disposable WordPress/MySQL tests | Prototype, not production security audited |
+| [Operations Hub](labs/operations-hub/) | Original Angular 18 UI and local ASP.NET Core 8 in-memory API with xUnit rules tests | Prototype; no SQL Server storage, authentication or Azure deployment | 
+| [Repo Review Agent](labs/repo-review-agent/) | Offline read-only Python inspector with structured findings and unit tests | Not LLM-powered or production autonomous | 
 | [Pulse Studio](labs/pulse-studio/) | React/TypeScript application, static interactive demo, local PHP/SQLite REST implementation and integration tests | Public demo is browser-local; PHP API is not hosted |
 | [ThreadLab](src/) | Original Astro showcase and separate 2D SVG configurator | Conceptual 3D is not a 3D engine |
 | Lunaria | Astro website presentation, supplied media | Precise engineering role and production results require confirmation |
@@ -22,7 +28,7 @@ Avoid distributing older Cloudflare deployment-preview URLs in CVs or job applic
 | VineWinner, Herb Agency, ShuttleFlow and other visual cases | Visual concepts, imagery and walkthroughs | Suggested stacks and features are **not** claimed as implemented |
 
 ### Professional skills not yet publicly demonstrated
-Angular 17+, ASP.NET Core / C# / SQL Server / xUnit / Azure are reported professional experience, but a complete original public demonstration is **planned**, not shipped. Similarly, practical AI-agent use should not be confused with a publicly verified original agent implementation. See [Senior engineering evidence roadmap](SENIOR-ENGINEERING-ROADMAP.md).
+Angular 17+, ASP.NET Core / C# / SQL Server / xUnit / Azure are reported professional experience. A local Angular/.NET prototype now exists; it is **not** a complete enterprise demonstration with SQL Server, role-based auth or Azure. Similarly, practical AI-agent tool use should not be confused with an independently built production agent; the read-only Python inspector is a first step only. See [Senior engineering evidence roadmap](SENIOR-ENGINEERING-ROADMAP.md).
 
 ## Run locally
 ```bash
