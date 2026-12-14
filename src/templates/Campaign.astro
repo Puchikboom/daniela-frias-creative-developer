@@ -5,7 +5,7 @@ const {lang, campaign}=Astro.props;
 const ui=campaignUi[lang];
 const c=campaign[lang];
 const servicesHref=`/${lang}/${lang==='es'?'servicios':'services'}/`;
-const quoteHref=`${servicesHref}#quote`;
+const quoteHref=`${servicesHref}?ref=${campaign.slug}#quote`;
 ---
 <Layout lang={lang} page="services" title={`${c.title} — Daniela Frías`} description={c.hero}>
   <section class="section campaign-hero">

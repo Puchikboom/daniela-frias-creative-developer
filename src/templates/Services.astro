@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import {categories, servicesUi, quoteForm, SHOW_PRICES} from '../data/services.js';
+import {tallySrc} from '../data/tally.js';
 const {lang}=Astro.props;
+const tSrc=tallySrc(lang);
 const ui=servicesUi[lang];
 const form=quoteForm[lang];
 const contactHref=`mailto:briefcase.df@gmail.com?subject=${encodeURIComponent(form.mailSubject)}`;
@@ -102,6 +104,12 @@ const stackHref=`/${lang}/${lang==='es'?'stack':'stack'}/`;
     <h2 id="quote-heading">{ui.formTitle}</h2>
     <p class="quote-intro">{ui.formIntro}</p>
 
+    {tSrc ? (
+      <div class="tally-embed">
+        <iframe data-tally-src={tSrc} loading="lazy" width="100%" height="560" frameborder="0" marginheight="0" marginwidth="0" title={ui.formTitle}></iframe>
+        <script is:inline async src="https://tally.so/widgets/embed.js"></script>
+      </div>
+    ) : (
     <form
       id="quote-form"
       class="quote-form"
@@ -167,6 +175,7 @@ const stackHref=`/${lang}/${lang==='es'?'stack':'stack'}/`;
       </div>
       <p class="quote-status" id="quote-status" role="status" aria-live="polite" hidden></p>
     </form>
+    )}
   </section>
 
   <section class="section services-back">
@@ -226,6 +235,8 @@ const stackHref=`/${lang}/${lang==='es'?'stack':'stack'}/`;
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .quote-actions{grid-column:1/-1;display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:6px}
 .quote-status{grid-column:1/-1;background:var(--lime);color:var(--ink);border:1px solid var(--ink);padding:18px 20px;font-size:15px;line-height:1.5;margin:6px 0 0}
+.tally-embed{max-width:920px;margin-top:34px;min-height:560px}
+.tally-embed iframe{border:0;width:100%;display:block}
 .services-back{padding-top:20px}
 @media(max-width:900px){.category-grid{grid-template-columns:1fr}.agency-grid{grid-template-columns:1fr;gap:24px}}
 @media(max-width:620px){.quote-form{grid-template-columns:1fr}.services-hero h1{overflow-wrap:anywhere}}
