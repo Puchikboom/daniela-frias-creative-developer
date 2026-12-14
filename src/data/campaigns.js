@@ -230,6 +230,10 @@ export const campaignUi = {
     ctaTitle: '¿Empezamos?',
     ctaBody: 'Cuéntame tu caso y te respondo con una propuesta orientativa.',
     cta: 'Solicitar presupuesto',
+    experience: 'Experiencia demostrable',
+    experienceBody: 'Trabajo real y verificable que respalda estos servicios.',
+    quoteTitle: 'Solicitar presupuesto',
+    quoteIntro: 'Cuéntame tu caso y te responderé con una propuesta orientativa.',
     backServices: 'Ver todos los servicios',
     backHome: 'Volver al inicio'
   },
@@ -242,6 +246,10 @@ export const campaignUi = {
     ctaTitle: 'Shall we start?',
     ctaBody: 'Tell me about your case and I will reply with an indicative proposal.',
     cta: 'Request a quote',
+    experience: 'Demonstrable experience',
+    experienceBody: 'Real, verifiable work that backs these services.',
+    quoteTitle: 'Request a quote',
+    quoteIntro: 'Tell me about your case and I will reply with an indicative proposal.',
     backServices: 'View all services',
     backHome: 'Back to home'
   }

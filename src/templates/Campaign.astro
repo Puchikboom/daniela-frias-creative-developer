@@ -1,18 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import {campaignUi} from '../data/campaigns.js';
+import {tallySrc, tallyEnabled} from '../data/tally.js';
 const {lang, campaign}=Astro.props;
 const ui=campaignUi[lang];
 const c=campaign[lang];
 const servicesHref=`/${lang}/${lang==='es'?'servicios':'services'}/`;
 const quoteHref=`${servicesHref}?ref=${campaign.slug}#quote`;
+const tSrc=tallySrc(lang);
+const embedSrc=tSrc?`${tSrc}&ref=${campaign.slug}`:null;
+const evidence=[
+  {label:'Sweven', url:'https://www.swevenfm.com/', note:lang==='es'?'Sitio Astro orientado a rendimiento':'Performance-focused Astro site'},
+  {label:'Techno Global', url:'https://www.technoglobalinc.com/', note:lang==='es'?'Web corporativa multipágina (Astro)':'Multi-page corporate site (Astro)'},
+  {label:'Sweven blog', url:'https://blog.swevenfm.com/', note:lang==='es'?'Implementación PHP/CSS/HTML con backend propio':'PHP/CSS/HTML build with custom backend'}
+];
 ---
 <Layout lang={lang} page="services" title={`${c.title} — Daniela Frías`} description={c.hero}>
   <section class="section campaign-hero">
     <span class="eyebrow">{c.kicker}</span>
     <h1>{c.hero}</h1>
     <div class="campaign-actions">
-      <a class="button button-dark" href={quoteHref}>{c.cta} <span aria-hidden="true">↘</span></a>
+      <a class="button button-dark" href="#quote">{c.cta} <span aria-hidden="true">↘</span></a>
       <a class="text-link" href={servicesHref}>{ui.backServices} ↗</a>
     </div>
   </section>
@@ -44,6 +52,16 @@ const quoteHref=`${servicesHref}?ref=${campaign.slug}#quote`;
     </div>
 
     <div class="campaign-block campaign-wide" data-reveal>
+      <h2>{ui.experience}</h2>
+      <p class="campaign-lead">{ui.experienceBody}</p>
+      <div class="campaign-evidence">
+        {evidence.map(e=>(
+          <a href={e.url} target="_blank" rel="noopener noreferrer"><strong>{e.label}</strong><span>{e.note}</span></a>
+        ))}
+      </div>
+    </div>
+
+    <div class="campaign-block campaign-wide" data-reveal>
       <h2>{ui.faq}</h2>
       <div class="campaign-faq">
         {c.faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
@@ -51,15 +69,24 @@ const quoteHref=`${servicesHref}?ref=${campaign.slug}#quote`;
     </div>
   </section>
 
+  <section class="section campaign-quote" id="quote" aria-labelledby="campaign-quote-title">
+    <span class="eyebrow">{ui.quoteTitle}</span>
+    <h2 id="campaign-quote-title">{ui.quoteTitle}</h2>
+    <p class="campaign-lead">{ui.quoteIntro}</p>
+    {embedSrc ? (
+      <div class="tally-embed">
+        <iframe data-tally-src={embedSrc} loading="lazy" width="100%" height="560" frameborder="0" marginheight="0" marginwidth="0" title={ui.quoteTitle}></iframe>
+        <script is:inline async src="https://tally.so/widgets/embed.js"></script>
+      </div>
+    ) : (
+      <p><a class="button button-dark" href={quoteHref}>{c.cta} <span aria-hidden="true">→</span></a></p>
+    )}
+  </section>
+
   <section class="section campaign-cta">
     <h2>{ui.ctaTitle}</h2>
     <p>{ui.ctaBody}</p>
-    <a class="button button-lime" href={quoteHref}>{ui.cta} <span aria-hidden="true">→</span></a>
-  </section>
-
-  <section class="section campaign-back">
-    <a class="text-link" href={servicesHref}>{ui.backServices} ↗</a>
-    <a class="text-link" href={`/${lang}/`}>← {ui.backHome}</a>
+    <a class="button button-lime" href="#quote">{ui.cta} <span aria-hidden="true">→</span></a>
   </section>
 </Layout>
 
@@ -70,20 +97,29 @@ const quoteHref=`${servicesHref}?ref=${campaign.slug}#quote`;
 .campaign-two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:50px}
 .campaign-block h2{font-size:clamp(24px,3vw,44px);letter-spacing:-.05em;margin:0 0 14px}
 .campaign-block p{font-size:18px;line-height:1.6;max-width:640px}
+.campaign-lead{font-size:17px;line-height:1.6;color:#4c454b;max-width:640px}
 .campaign-wide{margin-top:50px;border-top:1px solid var(--line);padding-top:34px}
 .campaign-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .campaign-steps li{border-top:3px solid var(--ink);padding-top:12px;font-size:15px}
 .campaign-steps li span{display:block;font:600 12px 'DM Mono',monospace;color:var(--accent);margin-bottom:8px}
 .campaign-includes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
 .campaign-includes li{border-bottom:1px solid var(--line);padding:10px 0;font-weight:600}
+.campaign-evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.campaign-evidence a{display:grid;gap:6px;border:1px solid var(--ink);padding:18px;background:var(--paper);transition:background .2s}
+.campaign-evidence a:hover{background:var(--lime)}
+.campaign-evidence strong{font-size:20px;letter-spacing:-.03em}
+.campaign-evidence span{font-size:13px;color:#4c454b}
 .campaign-faq details{border-top:1px solid var(--line);padding:10px 0}
 .campaign-faq summary{cursor:pointer;font-weight:600;font-size:16px}
 .campaign-faq p{font-size:15px;margin:8px 0 0;color:#4c454b}
+.campaign-quote{background:var(--paper)}
+.campaign-quote h2{font-size:clamp(32px,5vw,72px);letter-spacing:-.07em;margin:16px 0 8px}
+.tally-embed{max-width:920px;margin-top:28px;min-height:520px}
+.tally-embed iframe{border:0;width:100%;display:block}
 .campaign-cta{background:var(--wine);color:var(--cream)}
 .campaign-cta h2{font-size:clamp(34px,6vw,80px);letter-spacing:-.06em;margin:0 0 12px}
 .campaign-cta p{font-size:18px;max-width:640px;margin:0 0 26px}
-.campaign-back{display:flex;gap:24px;flex-wrap:wrap;padding-top:20px}
-@media(max-width:900px){.campaign-two{grid-template-columns:1fr;gap:26px}.campaign-steps{grid-template-columns:1fr 1fr}.campaign-includes{grid-template-columns:1fr}}
+@media(max-width:900px){.campaign-two{grid-template-columns:1fr;gap:26px}.campaign-steps{grid-template-columns:1fr 1fr}.campaign-includes{grid-template-columns:1fr}.campaign-evidence{grid-template-columns:1fr}}
 @media(max-width:620px){.campaign-hero h1{overflow-wrap:anywhere}.campaign-steps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.campaign-block{opacity:1!important;transform:none!important}}
 </style>
