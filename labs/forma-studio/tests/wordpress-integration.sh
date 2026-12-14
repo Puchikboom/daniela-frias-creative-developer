@@ -57,7 +57,18 @@ $res = rest_do_request($req);
 if($res->get_status()!==200)throw new RuntimeException("Admin REST failed");
 $data=$res->get_data();
 if(count($data["data"])!==1)throw new RuntimeException("Expected one admin-visible result");
+if(get_post_meta($q[0]->ID,"_forma_status",true)!=="new")throw new RuntimeException("Expected initial status");
+$update=new WP_REST_Request("POST","/forma/v1/inquiries/".$q[0]->ID."/status");
+$update->set_param("id",$q[0]->ID);
+$update->set_param("status","reviewing");
+$response=rest_do_request($update);
+if($response->get_status()!==200)throw new RuntimeException("Admin status transition failed");
+if(get_post_meta($q[0]->ID,"_forma_status",true)!=="reviewing")throw new RuntimeException("Status was not stored");
+$update->set_param("status","invalid-value");
+if(rest_do_request($update)->get_status()!==400)throw new RuntimeException("Invalid status was accepted");
+$update->set_param("status","resolved");
 wp_set_current_user(0);
+if(rest_do_request($update)->get_status()===200)throw new RuntimeException("Guest changed private record");
 $guest=rest_do_request($req);
 if($guest->get_status()===200)throw new RuntimeException("Guest must not list inquiries");
 '

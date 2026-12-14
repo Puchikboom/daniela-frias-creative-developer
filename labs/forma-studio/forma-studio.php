@@ -150,6 +150,7 @@ final class Forma_Studio_Inquiry_Lab {
             self::redirect('error');
         }
 
+        update_post_meta($id, '_forma_status', 'new');
         update_post_meta($id, '_forma_name', $name);
         update_post_meta($id, '_forma_email', $email);
         update_post_meta($id, '_forma_message', $message);
@@ -182,6 +183,7 @@ final class Forma_Studio_Inquiry_Lab {
                 $data = array_map(static function (WP_Post $post): array {
                     return [
                         'id' => $post->ID,
+                        'status' => (string) (get_post_meta($post->ID, '_forma_status', true) ?: 'new'),
                         'name' => (string) get_post_meta($post->ID, '_forma_name', true),
                         'email' => (string) get_post_meta($post->ID, '_forma_email', true),
                         'message' => (string) get_post_meta($post->ID, '_forma_message', true),
@@ -201,6 +203,28 @@ final class Forma_Studio_Inquiry_Lab {
                     'sanitize_callback' => 'absint',
                     'validate_callback' => static fn($v): bool => is_numeric($v) && (int) $v > 0,
                 ],
+            ],
+        ]);
+        // Admin-only status transitions: a public caller cannot update private records.
+        register_rest_route('forma/v1', '/inquiries/(?P<id>\\d+)/status', [
+            'methods' => WP_REST_Server::EDITABLE,
+            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'callback' => static function (WP_REST_Request $request): WP_REST_Response|WP_Error {
+                $id = (int) $request['id'];
+                $record = get_post($id);
+                if (!$record instanceof WP_Post || $record->post_type !== self::POST_TYPE || $record->post_status !== 'private') {
+                    return new WP_Error('forma_not_found', __('Inquiry not found', 'forma-studio'), ['status' => 404]);
+                }
+                $status = sanitize_key((string) $request->get_param('status'));
+                if (!in_array($status, ['new', 'reviewing', 'resolved'], true)) {
+                    return new WP_Error('forma_invalid_status', __('Invalid status', 'forma-studio'), ['status' => 400]);
+                }
+                update_post_meta($id, '_forma_status', $status);
+                return new WP_REST_Response(['id' => $id, 'status' => $status], 200);
+            },
+            'args' => [
+                'id' => ['validate_callback' => static fn($value): bool => is_numeric($value) && (int) $value > 0],
+                'status' => ['required' => true, 'type' => 'string'],
             ],
         ]);
     }
