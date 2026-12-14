@@ -33,49 +33,51 @@ const stackHref=`/${lang}/${lang==='es'?'stack':'stack'}/`;
       {categories.map(c=>(
         <li class="category-card" data-reveal data-status={c.status}>
           <div class="category-head">
-            <span class="category-index" aria-hidden="true">{c.icon} {c.index}</span>
+            <span class="category-index" aria-hidden="true">{c.index}</span>
             <span class:list={{badge:true, 'badge-available':c.status==='available', 'badge-dev':c.status==='development'}}>
               {c.status==='available'?ui.available:ui.development}
             </span>
           </div>
           <h3>{c[lang].title}</h3>
           <p class="category-lead">{c[lang].lead}</p>
-          <p class="category-desc">{c[lang].description}</p>
 
-          <div class="category-block">
-            <h4>{ui.solutions}</h4>
-            <ul>{c[lang].solutions.map(s=><li>{s}</li>)}</ul>
-          </div>
-          {c[lang].deliverables && c[lang].deliverables[0] !== '—' && (
-            <div class="category-block">
-              <h4>{ui.deliverables}</h4>
-              <ul>{c[lang].deliverables.map(d=><li>{d}</li>)}</ul>
-            </div>
-          )}
+          <ul class="category-solutions">
+            {c[lang].solutions.map(s=><li>{s}</li>)}
+          </ul>
+
           {c[lang].technologies && c[lang].technologies.length>0 && (
-            <div class="category-block">
-              <h4>{ui.technologies}</h4>
-              <ul class="tech-chips">{c[lang].technologies.map(t=><li>{t}</li>)}</ul>
-            </div>
+            <ul class="tech-chips">{c[lang].technologies.map(t=><li>{t}</li>)}</ul>
           )}
-          {c[lang].examples && c[lang].examples.length>0 && (
-            <div class="category-block">
-              <h4>{ui.evidence}</h4>
-              <div class="category-examples">
-                {c[lang].examples.map(e=><a href={e.url} target={e.url.startsWith('http')?'_blank':undefined} rel={e.url.startsWith('http')?'noopener noreferrer':undefined}>{e.label} ↗</a>)}
-              </div>
+
+          <details class="category-more">
+            <summary>{ui.moreDetails}</summary>
+            <div class="category-more-body">
+              <p class="category-desc">{c[lang].description}</p>
+              {c[lang].deliverables && c[lang].deliverables[0] !== '—' && (
+                <div class="category-block">
+                  <h4>{ui.deliverables}</h4>
+                  <ul>{c[lang].deliverables.map(d=><li>{d}</li>)}</ul>
+                </div>
+              )}
+              {c[lang].examples && c[lang].examples.length>0 && (
+                <div class="category-block">
+                  <h4>{ui.evidence}</h4>
+                  <div class="category-examples">
+                    {c[lang].examples.map(e=><a href={e.url} target={e.url.startsWith('http')?'_blank':undefined} rel={e.url.startsWith('http')?'noopener noreferrer':undefined}>{e.label} ↗</a>)}
+                  </div>
+                </div>
+              )}
+              {c[lang].faq && c[lang].faq.length>0 && (
+                <div class="category-block">
+                  <h4>{ui.faq}</h4>
+                  <div class="category-faq">
+                    {c[lang].faq.map(f=>(<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-          {c[lang].faq && c[lang].faq.length>0 && (
-            <div class="category-block">
-              <h4>{ui.faq}</h4>
-              <div class="category-faq">
-                {c[lang].faq.map(f=>(
-                  <details><summary>{f.q}</summary><p>{f.a}</p></details>
-                ))}
-              </div>
-            </div>
-          )}
+          </details>
+
           {c.status==='available' && <a class="category-cta" href="#quote">{ui.cta} <span aria-hidden="true">→</span></a>}
         </li>
       ))}
@@ -200,6 +202,13 @@ const stackHref=`/${lang}/${lang==='es'?'stack':'stack'}/`;
 .badge-dev{background:transparent;color:var(--wine)}
 .category-card h3{font-size:clamp(22px,2.4vw,34px);letter-spacing:-.04em;line-height:1.05;margin:0}
 .category-lead{font-size:16px;font-weight:600;margin:0}
+.category-solutions{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.category-solutions li{position:relative;padding-left:17px;font-size:14px;line-height:1.45}
+.category-solutions li:before{content:'—';position:absolute;left:0;color:var(--accent)}
+.category-more{margin-top:2px;border-top:1px solid var(--line);padding-top:12px}
+.category-more summary{cursor:pointer;font:600 11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--wine)}
+.category-more[open] summary{margin-bottom:14px}
+.category-more-body{display:grid;gap:14px}
 .category-desc{font-size:15px;line-height:1.6;margin:0;color:#4c454b}
 .category-block h4{font:600 11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--wine);margin:0 0 7px}
 .category-block ul{margin:0;padding-left:16px;font-size:14px}
