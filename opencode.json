@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "tally": {
+        "type": "remote",
+        "url": "https://api.tally.so/mcp"
+      }
+    }
+  }
+}
