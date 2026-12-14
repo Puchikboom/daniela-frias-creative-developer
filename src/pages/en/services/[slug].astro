@@ -1,0 +1,9 @@
+---
+import Campaign from '../../../templates/Campaign.astro';
+import {campaigns} from '../../../data/campaigns.js';
+export function getStaticPaths(){
+  return campaigns.map(c=>({params:{slug:c.slug}, props:{campaign:c}}));
+}
+const {campaign}=Astro.props;
+---
+<Campaign lang="en" campaign={campaign} />
