@@ -32,8 +32,8 @@ export const stackGroups = [
       { name: 'Node.js', level: 'exploring' },
       { name: 'Express', level: 'exploring' },
       { name: 'NestJS', level: 'exploring' },
-      { name: 'Python', level: 'exploring' },
-      { name: 'FastAPI', level: 'exploring' },
+      { name: 'Python', level: 'projects' },
+      { name: 'FastAPI', level: 'projects' },
       { name: 'Django', level: 'exploring' }
     ]
   },
@@ -95,11 +95,12 @@ export const stackGroups = [
       { name: 'OpenRouter', level: 'projects' },
       { name: 'MCP', level: 'projects' },
       { name: 'Gemini', level: 'exploring' },
-      { name: 'Ollama', level: 'exploring' },
+      { name: 'Ollama', level: 'projects' },
+      { name: 'Local LLMs', level: 'projects' },
       { name: 'n8n', level: 'exploring' },
       { name: 'RAG', level: 'exploring' },
       { name: 'AI Agents', level: 'exploring' },
-      { name: 'LLM Evaluation', level: 'exploring' }
+      { name: 'LLM Evaluation', level: 'projects' }
     ]
   },
   {

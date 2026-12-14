@@ -4,7 +4,7 @@ import {labProjects, labUi, existingLabs} from '../data/lab.js';
 const {lang}=Astro.props;
 const ui=labUi[lang];
 const servicesHref=`/${lang}/${lang==='es'?'servicios':'services'}/`;
-const statusLabel=(s)=>s==='in-progress'?ui.statusInProgress:ui.statusPlanned;
+const statusLabel=(s)=>s==='available'?ui.statusAvailable:s==='in-progress'?ui.statusInProgress:ui.statusPlanned;
 ---
 <Layout lang={lang} page="lab" title={`${ui.title1} ${ui.title2} — Daniela Frías`} description={ui.intro}>
   <section class="section page-top lab-hero">
@@ -29,7 +29,7 @@ const statusLabel=(s)=>s==='in-progress'?ui.statusInProgress:ui.statusPlanned;
             <span class="lab-index" aria-hidden="true">{p.index}</span>
             <div class="lab-badges">
               {p.priority && <span class="badge badge-priority">★ {ui.priorityLabel}</span>}
-              <span class:list={{badge:true,'badge-progress':p.status==='in-progress','badge-planned':p.status==='planned'}}>{statusLabel(p.status)}</span>
+              <span class:list={{badge:true,'badge-available':p.status==='available','badge-progress':p.status==='in-progress','badge-planned':p.status==='planned'}}>{statusLabel(p.status)}</span>
             </div>
           </div>
           <h3>{p.name}</h3>
@@ -42,6 +42,12 @@ const statusLabel=(s)=>s==='in-progress'?ui.statusInProgress:ui.statusPlanned;
             <h4>{ui.featuresLabel}</h4>
             <ul class="lab-features">{p[lang].features.map(f=><li>{f}</li>)}</ul>
           </div>
+          {(p.caseHref||p.repo)&&(
+            <div class="lab-links">
+              {p.caseHref&&<a href={lang==='es'?p.caseHref.es:p.caseHref.en}>{ui.caseLabel} ↗</a>}
+              {p.repo&&<a href={p.repo} target="_blank" rel="noopener noreferrer">{ui.repoLabel} ↗</a>}
+            </div>
+          )}
         </li>
       ))}
     </ol>
@@ -75,6 +81,10 @@ const statusLabel=(s)=>s==='in-progress'?ui.statusInProgress:ui.statusPlanned;
 .badge-priority{background:var(--lime);color:var(--ink)}
 .badge-progress{background:var(--wine);color:var(--cream)}
 .badge-planned{background:transparent;color:var(--wine)}
+.badge-available{background:var(--ink);color:var(--lime)}
+.lab-card[data-status="available"]{border-width:2px}
+.lab-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding-top:6px;font-weight:600;font-size:13px}
+.lab-links a{border-bottom:1px solid currentColor}
 .lab-card h3{font-size:clamp(24px,2.6vw,38px);letter-spacing:-.05em;line-height:1;margin:0}
 .lab-summary{font-size:15px;line-height:1.6;margin:0;color:#4c454b}
 .lab-block h4{font:600 11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--wine);margin:0 0 7px}
