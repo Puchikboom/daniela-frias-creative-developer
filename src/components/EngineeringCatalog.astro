@@ -7,13 +7,14 @@ const categories=[
  ['systems',es?'Sistemas / backend':'Systems / backend'],
  ['web',es?'Web / interfaces':'Web / interfaces'],
  ['data',es?'Datos / SQL':'Data / SQL'],
- ['quality',es?'QA / seguridad':'QA / security']
+ ['quality',es?'QA / seguridad':'QA / security'],
+ ['ai',es?'IA / LLM':'AI / LLM']
 ];
 ---
 <section class="catalog" id="engineering-catalog" aria-labelledby="catalog-title">
  <header class="catalog-head">
   <div><p class="catalog-kicker">{es?'PORTAFOLIO TÉCNICO':'ENGINEERING PORTFOLIO'}</p><h2 id="catalog-title">{es?'Del problema':'From problem'}<br/><em>{es?'a la solución.':'to solution.'}</em></h2></div>
-  <div class="catalog-intro"><strong>{engineeringProjects.length}</strong><p>{es?'repositorios independientes, con código público y verificaciones automatizadas. Cada caso explica la arquitectura, las pruebas y sus límites.':'independent repositories with public code and automated verification. Each case documents architecture, testing and boundaries.'}</p></div>
+  <div class="catalog-intro"><strong>{engineeringProjects.length}</strong><p>{es?'proyectos independientes, con código público y verificaciones automatizadas. Cada caso explica la arquitectura, las pruebas y sus límites.':'independent projects with public code and automated verification. Each case documents architecture, testing and boundaries.'}</p></div>
  </header>
  <div class="catalog-filters" aria-label={es?'Filtrar por especialidad':'Filter by specialty'}>
   {categories.map(([key,label])=><button type="button" data-category-filter={key} aria-pressed={key==='all'}>{label} <span>{key==='all'?engineeringProjects.length:engineeringProjects.filter(p=>p.category===key).length}</span></button>)}
@@ -21,7 +22,7 @@ const categories=[
  <p id="catalog-count" role="status" class="catalog-count" data-all={engineeringProjects.length} data-label={es?'proyectos visibles':'projects visible'}>{engineeringProjects.length} {es?'proyectos visibles':'projects visible'}</p>
  <div class="catalog-grid">
  {engineeringProjects.map(p=><article data-engineering-project data-category={p.category} class:list={['catalog-card',{'catalog-featured':p.featured}]}>
-   <div class="catalog-meta"><span>{categories.find(c=>c[0]===p.category)?.[1]}</span><span class="ci-mark"><span aria-hidden="true">✓</span> {es?'CI verificado':'CI verified'}</span></div>
+   <div class="catalog-meta"><span>{categories.find(c=>c[0]===p.category)?.[1]}</span><span class="ci-mark"><span aria-hidden="true">✓</span> {p.slug==='evidence-api'?(es?'Pruebas locales':'Local tests'):(es?'CI verificado':'CI verified')}</span></div>
    <h3><a href={`/${lang}/engineering/cases/${p.slug}/`}>{p.name}</a></h3>
    <p>{p.problem[lang]}</p>
    <div class="catalog-flow" aria-label={es?'Resumen de arquitectura':'Architecture overview'}>{p.flow.map((step,i)=><><span>{step}</span>{i !== p.flow.length - 1 && <b aria-hidden="true">→</b>}</>)}</div>

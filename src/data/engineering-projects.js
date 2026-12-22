@@ -683,9 +683,118 @@ export const engineeringProjects = [
   "demo": null,
   "featured": true
 }
+,
+{
+  "slug": "localai-studio",
+  "name": "LocalAI Studio",
+  "category": "ai",
+  "stack": [
+    "FastAPI",
+    "React",
+    "TypeScript",
+    "Ollama",
+    "SQLite"
+  ],
+  "flow": [
+    "Vite chat interface",
+    "FastAPI SSE + SQLite",
+    "Local / trusted Ollama"
+  ],
+  "problem": {
+    "en": "A local model workspace needs responsive streaming, persistent conversations and hardware-aware generation.",
+    "es": "Un espacio de modelos locales necesita streaming, conversaciones persistentes y generación adaptada al hardware."
+  },
+  "decision": {
+    "en": "SSE streaming and cancellation, local history, configurable generation and sequential comparisons for constrained VRAM.",
+    "es": "Streaming SSE y cancelación, historial local, generación configurable y comparación secuencial con VRAM limitada."
+  },
+  "evidence": {
+    "en": "The main-branch CI run passed. The repository documents offline backend tests using mocked Ollama, frontend builds and browser checks.",
+    "es": "CI en main aprobada. El repositorio documenta pruebas backend offline con Ollama simulado, compilación frontend y pruebas de navegador."
+  },
+  "scope": {
+    "en": "Local application requiring an installed Ollama model; remote endpoints are trusted private hosts. Mocked CI does not validate real GPU performance.",
+    "es": "Aplicación local que requiere un modelo Ollama instalado; los endpoints remotos son privados de confianza. CI simulada no valida rendimiento GPU real."
+  },
+  "run": 49373038700,
+  "demo": null,
+  "featured": true
+},
+{
+  "slug": "modelbench",
+  "name": "ModelBench",
+  "category": "ai",
+  "stack": [
+    "FastAPI",
+    "React",
+    "SQLite",
+    "Ollama"
+  ],
+  "flow": [
+    "Deterministic tasks",
+    "Sequential model runs",
+    "Scores + metrics"
+  ],
+  "problem": {
+    "en": "Model selection should use repeatable quality checks and measured latency rather than unverified rankings.",
+    "es": "La selección de modelos debe usar comprobaciones repetibles de calidad y latencia medida, no clasificaciones sin verificar."
+  },
+  "decision": {
+    "en": "Code-defined suites, sequential evaluation, deterministic scoring, persisted results and exports in JSON, CSV and Markdown.",
+    "es": "Suites definidas en código, evaluación secuencial, puntuación determinista, resultados persistentes y exportaciones JSON, CSV y Markdown."
+  },
+  "evidence": {
+    "en": "Main-branch CI passed; the repository documents mocked backend tests, a production frontend build and a hardware-specific example result.",
+    "es": "CI de main aprobada; el repositorio documenta pruebas backend simuladas, compilación frontend y un resultado de ejemplo en hardware específico."
+  },
+  "scope": {
+    "en": "Local evaluation bench; scores depend on task suites and configuration. No universal model ranking or production SLA.",
+    "es": "Banco de evaluación local; las puntuaciones dependen de tareas y configuración. No clasificación universal ni SLA productivo."
+  },
+  "run": 49374536529,
+  "demo": null,
+  "featured": true
+},
+{
+  "slug": "evidence-api",
+  "name": "Evidence API",
+  "category": "ai",
+  "stack": [
+    "Python",
+    "FastAPI",
+    "Pydantic",
+    "SQLite FTS5"
+  ],
+  "flow": [
+    "Validated query",
+    "BM25 + overlap",
+    "Verifiable source excerpts"
+  ],
+  "problem": {
+    "en": "A retrieval-augmented workflow needs a reproducible way to locate evidence and abstain when lexical matches are insufficient.",
+    "es": "Un flujo de recuperación necesita localizar evidencias de forma reproducible y abstenerse cuando las coincidencias léxicas son insuficientes."
+  },
+  "decision": {
+    "en": "Bounded literal tokens, parameterized FTS5, BM25 ordering, overlap threshold and exact source IDs verified by a read-only endpoint.",
+    "es": "Tokens acotados, FTS5 parametrizado, orden BM25, umbral de coincidencias e IDs de fuente verificables con endpoint de solo lectura."
+  },
+  "evidence": {
+    "en": "Six local FastAPI TestClient tests passed: exact citations, abstention, ranking, validation and literal operators. CI workflow is linked.",
+    "es": "Seis pruebas locales FastAPI TestClient aprobadas: citas exactas, abstención, ranking, validación y operadores literales. Flujo CI enlazado."
+  },
+  "scope": {
+    "en": "Retrieval-only English corpus of five fictional notes. No embeddings, LLM inference, ingestion, auth or production deployment.",
+    "es": "Solo recuperación de cinco notas ficticias en inglés. Sin embeddings, inferencia LLM, ingesta, autenticación ni despliegue productivo."
+  },
+  "run": null,
+  "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/evidence-api",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/evidence-api.yml",
+  "demo": null,
+  "featured": false
+}
 ];
-export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
-export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
+export const repositoryUrl = p => p.source ?? 'https://github.com/Puchikboom/'+p.slug;
+export const evidenceUrl = p => p.verification ?? repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
 
 
 

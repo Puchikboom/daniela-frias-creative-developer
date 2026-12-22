@@ -19,7 +19,7 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),20);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),23);
   await page.locator('[data-category-filter=systems]').click();
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
@@ -29,11 +29,11 @@ try{
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),20);
+  assert.equal(await page.locator('[data-engineering-project]').count(),23);
   await page.locator('[data-category-filter=systems]').click();
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),20);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),23);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -240,6 +240,13 @@ try{
   await page.reload();
   assert(await page.locator('[data-task-id="4"] input').isChecked());
   assert(await page.locator('[data-mobile-product]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/');
+  await page.locator('[data-category-filter=ai]').click();
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),3);
+  for(const slug of ['localai-studio','modelbench','evidence-api']){
+   await page.goto(origin+'/'+lang+'/engineering/cases/'+slug+'/');
+   assert(await page.locator('.case-hero h1').isVisible());
+  }
   await page.close();
  }
 }finally{
