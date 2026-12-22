@@ -1,8 +1,9 @@
 ---
 import EngineeringDemo from '../../../../templates/EngineeringDemo.astro';
 import {engineeringProjects} from '../../../../data/engineering-projects.js';
-export function getStaticPaths(){return engineeringProjects.filter(p=>['enterprise-core','gamevault','eventflow','querylab'].includes(p.slug)).map(project=>({params:{slug:project.slug},props:{project}}));}
+export function getStaticPaths(){return engineeringProjects.filter(p=>['enterprise-core','gamevault','eventflow','querylab','sentinel-qa','wp2astro-migration-engine'].includes(p.slug)).map(project=>({params:{slug:project.slug},props:{project}}));}
 const {project}=Astro.props;
 ---
 <EngineeringDemo lang="en" project={project}/>
+
 

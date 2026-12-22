@@ -101,11 +101,39 @@ try{
   assert.notEqual(await page.locator('[data-value=scan]').textContent(),await page.locator('[data-value=index]').textContent());
   assert.equal(await page.locator('[data-preview] tr').count(),8);
   assert(await page.locator('[data-observe]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/sentinel-qa/');
+  await page.locator('[data-qrun]').waitFor();
+  assert.equal(await page.locator('[data-qmetric=known]').textContent(),'1');
+  await page.locator('[data-regression]').check();
+  await page.locator('[data-oversize]').check();
+  await page.locator('[data-fix]').check();
+  await page.locator('[data-qrun]').click();
+  assert.equal(await page.locator('[data-qmetric=gate]').getAttribute('data-state'),'fail');
+  assert.equal(await page.locator('[data-qmetric=new]').textContent(),'2');
+  assert.equal(await page.locator('[data-qmetric=resolved]').textContent(),'1');
+  await page.locator('[data-qreset]').click();
+  assert.equal(await page.locator('[data-qmetric=gate]').getAttribute('data-state'),'pass');
+  assert(await page.locator('[data-quality]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/wp2astro-migration-engine/');
+  await page.locator('[data-qrun]').waitFor();
+  assert.equal(await page.locator('[data-qmetric=staged]').textContent(),'4');
+  await page.locator('[data-mtype]').selectOption('post');
+  await page.locator('[data-prefix]').selectOption('/blog/');
+  await page.locator('[data-qrun]').click();
+  assert.equal(await page.locator('[data-qmetric=staged]').textContent(),'2');
+  assert.match(await page.locator('[data-qresults]').textContent(),/blog\/field-notes-2\//);
+  await page.locator('[data-mtab=assets]').click();
+  assert.equal(await page.locator('[data-qresults] .record').count(),2);
+  const download=page.waitForEvent('download');
+  await page.locator('[data-export]').click();
+  assert.equal((await download).suggestedFilename(),'wp2astro-demo-manifest.json');
+  assert(await page.locator('[data-quality]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.close();
  }
 }finally{
  await browser?.close();
  if(server.pid){try{process.kill(-server.pid,'SIGTERM');}catch{}}
 }
+
 
 

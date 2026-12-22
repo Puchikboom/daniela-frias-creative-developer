@@ -98,7 +98,7 @@ export const engineeringProjects = [
       "es": "Solo preparación de contenido; sin migración completa de temas, plugins o multimedia. Ruta Astro de integración, no sitio probado."
     },
     "run": 51072743232,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/wp2astro-migration-engine/",
     "featured": true
   },
   {
@@ -166,7 +166,7 @@ export const engineeringProjects = [
       "es": "Control de lanzamiento estático; no auditoría de navegador ni Core Web Vitals medidos."
     },
     "run": 51072765294,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/sentinel-qa/",
     "featured": true
   },
   {
@@ -581,5 +581,6 @@ export const engineeringProjects = [
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
+
 
 

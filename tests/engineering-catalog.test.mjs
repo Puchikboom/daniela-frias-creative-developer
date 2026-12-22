@@ -45,3 +45,17 @@ test('composite index and full scan yield identical matching records and totals'
   assert.deepEqual(a.preview,b.preview);assert.equal(a.matched,b.matched);assert.equal(a.totalCents,b.totalCents);assert(b.examined<a.examined);
  }
 });
+
+import {inspectRelease,stageMigration,wpFixture} from '../src/data/engineering-quality-demos.mjs';
+test('release gate accepts known baseline but fails new regressions and resolves fixed findings',()=>{
+ const a=inspectRelease();assert(a.passed);assert.equal(a.newCount,0);assert.equal(a.findings.length,1);
+ const b=inspectRelease({regression:true,oversize:true,fixBaseline:true});assert(!b.passed);assert.equal(b.newCount,2);assert.equal(b.resolved,1);
+ assert.equal(inspectRelease({budget:120}).newCount,2);
+});
+test('migration stages only published pages and posts with unique paths, redirects and deduplicated media',()=>{
+ const a=stageMigration(wpFixture);assert.equal(a.items.length,4);assert.equal(a.skipped.length,2);assert.equal(a.collisions,1);
+ assert.equal(new Set(a.items.map(r=>r.path)).size,4);assert.equal(a.redirects.length,2);
+ assert.equal(a.assets.find(a=>a.name==='notes.webp').uses,2);
+ const b=stageMigration(wpFixture,{type:'post',prefix:'/blog/'});assert.equal(b.items.length,2);assert.equal(b.items[1].path,'/blog/field-notes-2/');
+ assert.throws(()=>stageMigration(wpFixture,{prefix:'bad'}),/Invalid/);
+});
