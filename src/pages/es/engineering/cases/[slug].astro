@@ -1,0 +1,7 @@
+---
+import EngineeringCase from '../../../../templates/EngineeringCase.astro';
+import {engineeringProjects} from '../../../../data/engineering-projects.js';
+export function getStaticPaths(){return engineeringProjects.map(project=>({params:{slug:project.slug},props:{project}}));}
+const {project}=Astro.props;
+---
+<EngineeringCase lang="es" project={project}/>
