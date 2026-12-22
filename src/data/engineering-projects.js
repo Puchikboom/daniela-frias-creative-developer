@@ -64,7 +64,7 @@ export const engineeringProjects = [
       "es": "Laboratorio local; entrega al menos una vez, no transporte exactamente una vez."
     },
     "run": 51075384208,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/eventflow/",
     "featured": true
   },
   {
@@ -132,7 +132,7 @@ export const engineeringProjects = [
       "es": "Benchmark ficticio, no afirmación de rendimiento productivo ni SLA."
     },
     "run": 51075294365,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/querylab/",
     "featured": true
   },
   {
@@ -581,4 +581,5 @@ export const engineeringProjects = [
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
+
 

@@ -82,10 +82,30 @@ try{
   await page.locator('[data-demo-action=remove]').click();
   assert.equal(await page.locator('[data-record]').count(),4);
   assert(await page.locator('[data-product-demo]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/eventflow/');
+  await page.locator('[data-value=effects]').waitFor();
+  for(const action of ['order','relay','duplicate','crash','consume','consume']) await page.locator('[data-obs='+action+']').click();
+  assert.equal(await page.locator('[data-value=effects]').textContent(),'1');
+  assert.equal(await page.locator('[data-value=queue]').textContent(),'0');
+  assert.equal(await page.locator('[data-projection] p').count(),1);
+  await page.locator('[data-obs=reset]').click();
+  assert.equal(await page.locator('[data-value=effects]').textContent(),'0');
+  assert(await page.locator('[data-observe]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/querylab/');
+  await page.locator('[data-obs=run]').waitFor();
+  await page.locator('[data-size]').selectOption('24000');
+  await page.locator('[data-region]').selectOption('West');
+  await page.locator('[data-status]').selectOption('pending');
+  await page.locator('[data-obs=run]').click();
+  assert.match(await page.locator('[data-equivalent]').textContent(),/Identical|idénticos/);
+  assert.notEqual(await page.locator('[data-value=scan]').textContent(),await page.locator('[data-value=index]').textContent());
+  assert.equal(await page.locator('[data-preview] tr').count(),8);
+  assert(await page.locator('[data-observe]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.close();
  }
 }finally{
  await browser?.close();
  if(server.pid){try{process.kill(-server.pid,'SIGTERM');}catch{}}
 }
+
 

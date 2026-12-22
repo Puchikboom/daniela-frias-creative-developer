@@ -1,0 +1,63 @@
+---
+import {regions,statuses} from '../data/engineering-observability.mjs';
+const {lang,flow}=Astro.props;
+const es=lang==='es';
+const t=(en,sp)=>es?sp:en;
+const dict={
+ order:t('Order + outbox committed','Pedido y outbox registrados'),relay:t('Event published','Evento publicado'),duplicate:t('Duplicate delivery enqueued','Entrega duplicada en cola'),applied:t('Projection applied','Proyección aplicada'),ignored:t('Duplicate ignored','Duplicado ignorado'),ack:t('Delivery acknowledged','Entrega confirmada'),crash:t('Consumer interrupted before ACK','Consumidor interrumpido antes del ACK')
+};
+---
+<section class:list={['observe',flow?'flow':'query']} data-observe data-flow={String(flow)} data-lang={lang} data-dict={JSON.stringify(dict)}>
+ <header class="obs-head"><div><p class="eyebrow">{flow?t('EVENT DELIVERY LAB','LABORATORIO DE EVENTOS'):t('DATABASE QUERY LAB','LABORATORIO DE CONSULTAS')}</p><h1>{flow?'EventFlow':'QueryLab'}<span>.</span></h1><p>{flow?t('Explore outbox delivery, retries and idempotent consumption.','Explora entregas, reintentos y consumo idempotente.'):t('Compare a full scan with a composite index over identical data.','Compara un escaneo completo con un índice compuesto sobre los mismos datos.')}</p></div><button type="button" data-obs="reset">{t('Reset','Restablecer')}</button></header>
+ <p class="note">{flow?t('Browser simulation, not a live RabbitMQ service. All events are synthetic.','Simulación en el navegador, no un servicio RabbitMQ activo. Todos los eventos son ficticios.'):t('Deterministic JavaScript dataset, not PostgreSQL EXPLAIN ANALYZE. Counts measure actual candidate rows examined in this demo.','Datos deterministas en JavaScript, no PostgreSQL EXPLAIN ANALYZE. Los conteos miden las filas candidatas examinadas en esta demo.')}</p>
+ {flow?
+ <>
+  <div class="metrics">{[[t('Orders','Pedidos'),'orders'],['Outbox','outbox'],[t('Queue','Cola'),'queue'],[t('Unique effects','Efectos únicos'),'effects']].map(([label,key])=><div><span>{label}</span><strong data-value={key}>0</strong></div>)}</div>
+  <section class="panel"><h2>{t('Delivery pipeline','Flujo de entrega')}</h2><div class="lanes">{[[t('Transactional outbox','Outbox transaccional'),'outbox'],[t('Message queue','Cola de mensajes'),'queue'],[t('Processed inbox','Inbox procesado'),'inbox']].map(([label,key])=><div><h3>{label}</h3><div class="tokens" data-lane={key}></div></div>)}</div>
+   <div class="actions">{[['order',t('Create order','Crear pedido')],['relay',t('Relay event','Publicar evento')],['duplicate',t('Duplicate delivery','Duplicar entrega')],['crash',t('Crash before ACK','Fallo antes de ACK')],['consume',t('Consume / ACK','Consumir / ACK')]].map(([key,label])=><button type="button" data-obs={key}>{label}</button>)}</div>
+  </section>
+  <div class="split"><section class="panel"><h2>{t('Activity stream','Registro de actividad')}</h2><ol data-log aria-live="polite"></ol></section><section class="panel"><h2>{t('Read model','Modelo de lectura')}</h2><p>{t('Each order is applied at most once.','Cada pedido se aplica como máximo una vez.')}</p><div data-projection></div></section></div>
+ </>:
+ <>
+  <section class="panel"><h2>{t('Query parameters','Parámetros de consulta')}</h2><div class="controls"><label>{t('Region','Región')}<select data-region>{regions.map(r=><option>{r}</option>)}</select></label><label>{t('Status','Estado')}<select data-status>{statuses.map(s=><option value={s}>{s==='paid'?t('Paid','Pagado'):s==='pending'?t('Pending','Pendiente'):t('Refunded','Reembolsado')}</option>)}</select></label><label>{t('Dataset size','Tamaño del conjunto')}<select data-size><option value="12000">12,000</option><option value="24000">24,000</option><option value="48000">48,000</option></select></label><button data-obs="run" type="button">{t('Run comparison','Ejecutar comparación')}</button></div><pre data-sql></pre></section>
+  <div class="metrics">{[[t('Matched rows','Filas coincidentes'),'matched'],[t('Scan examined','Escaneo: examinadas'),'scan'],[t('Index examined','Índice: examinadas'),'index'],[t('Fewer candidates','Menos candidatas'),'reduction']].map(([label,key])=><div><span>{label}</span><strong data-value={key}>—</strong></div>)}</div>
+  <div class="split"><section class="panel"><h2>{t('Rows examined','Filas examinadas')}</h2><div class="bar-label"><span>{t('Full scan','Escaneo completo')}</span><strong data-bar-count="scan"></strong></div><div class="bar-track"><div data-bar="scan"></div></div><div class="bar-label"><span>{t('Composite index','Índice compuesto')}</span><strong data-bar-count="index"></strong></div><div class="bar-track"><div data-bar="index"></div></div><p data-equivalent role="status"></p><code>CREATE INDEX ON orders (region, status);</code></section><section class="panel"><h2>{t('Matched records','Registros encontrados')}</h2><p data-total></p><div class="table-wrap"><table><thead><tr><th>ID</th><th>{t('Region','Región')}</th><th>{t('Amount','Monto')}</th></tr></thead><tbody data-preview></tbody></table></div></section></div>
+ </>}
+</section>
+<script>
+import {flowSeed,flowAction,generateOrders,buildIndex,runQuery} from '../data/engineering-observability.mjs';
+const root=document.querySelector<HTMLElement>('[data-observe]');
+if(root){
+ const flow=root.dataset.flow==='true',es=root.dataset.lang==='es',t=(a:string,b:string)=>es?b:a,dict=JSON.parse(root.dataset.dict||'{}');
+ const $=(s:string)=>root.querySelector<HTMLElement>(s)!;
+ const number=(n:number)=>new Intl.NumberFormat(es?'es-VE':'en-US').format(n);
+ const money=(n:number)=>new Intl.NumberFormat(es?'es-VE':'en-US',{style:'currency',currency:'USD'}).format(n);
+ const element=(tag:string,value:string)=>{const node=document.createElement(tag);node.textContent=value;return node;};
+ let state=flowSeed(),rows=generateOrders(),index=buildIndex(rows);
+ const set=(key:string,value:string)=>{$('[data-value="'+key+'"]').textContent=value;};
+ function drawFlow(){
+  set('orders',String(state.next-1));set('outbox',String(state.outbox.length));set('queue',String(state.queue.length));set('effects',String(state.projection.length));
+  for(const key of ['outbox','queue','inbox'] as const){const lane=$('[data-lane="'+key+'"]');lane.replaceChildren();if(!state[key].length)lane.append(element('small',t('Empty','Vacío')));else for(const id of state[key])lane.append(element('span','EVT-'+String(id).padStart(3,'0')));}
+  const log=$('[data-log]');log.replaceChildren();for(const event of state.log.slice(0,24)){const li=element('li',dict[event.kind]+' · EVT-'+String(event.id).padStart(3,'0'));log.append(li);}if(!state.log.length)log.append(element('li',t('Create your first order.','Crea tu primer pedido.')));
+  const projection=$('[data-projection]');projection.replaceChildren();for(const r of state.projection)projection.append(element('p','#'+r.id+' · '+money(r.amount)));
+  for(const key of ['relay','duplicate','consume','crash'])($('[data-obs="'+key+'"]') as HTMLButtonElement).disabled=key==='relay'?!state.outbox.length:!state.queue.length;
+ }
+ function drawQuery(){
+  const region=($('[data-region]') as HTMLSelectElement).value,status=($('[data-status]') as HTMLSelectElement).value,size=Number(($('[data-size]') as HTMLSelectElement).value);
+  if(size!==rows.length){rows=generateOrders(size);index=buildIndex(rows);}
+  const a=runQuery(rows,index,region,status,'scan'),b=runQuery(rows,index,region,status,'index');
+  set('matched',number(a.matched));set('scan',number(a.examined));set('index',number(b.examined));set('reduction',((1-b.examined/a.examined)*100).toFixed(1)+'%');
+  $('[data-sql]').textContent="SELECT id, region, amount FROM orders\nWHERE region = '"+region+"' AND status = '"+status+"';";
+  for(const [key,count] of [['scan',a.examined],['index',b.examined]] as const){$('[data-bar-count="'+key+'"]').textContent=number(count);$('[data-bar="'+key+'"]').style.width=(100*count/a.examined)+'%';}
+  const same=a.matched===b.matched&&a.totalCents===b.totalCents&&JSON.stringify(a.preview)===JSON.stringify(b.preview);
+  $('[data-equivalent]').textContent=same?t('✓ Identical results and aggregate totals.','✓ Resultados y totales idénticos.'):t('Results differ.','Los resultados difieren.');
+  $('[data-total]').textContent=t('Total: ','Total: ')+money(a.totalCents/100)+' · '+t('First 8 matches','Primeras 8 coincidencias');
+  const body=$('[data-preview]');body.replaceChildren();for(const r of a.preview){const tr=element('tr','');tr.append(element('td',String(r.id)),element('td',r.region),element('td',money(r.amount)));body.append(tr);}
+ }
+ root.addEventListener('click',e=>{const button=(e.target as HTMLElement).closest<HTMLElement>('[data-obs]');if(!button)return;const action=button.dataset.obs;if(flow){state=action==='reset'?flowSeed():flowAction(state,action);drawFlow();}else{if(action==='reset'){($('[data-region]') as HTMLSelectElement).selectedIndex=0;($('[data-status]') as HTMLSelectElement).selectedIndex=0;($('[data-size]') as HTMLSelectElement).selectedIndex=0;}drawQuery();}});
+ if(flow)drawFlow();else drawQuery();
+}
+</script>
+<style>
+.observe{--bg:#182225;--panel:#253337;--text:#e9f7f5;--muted:#b4c9c6;--line:#516965;--accent:#a6f0d2;--on:#142c25;padding:clamp(14px,3vw,32px);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;border:1px solid var(--line);min-width:0}.query{--bg:#e8e8f4;--panel:#fffdfc;--text:#22213e;--muted:#5b5775;--line:#c1bed4;--accent:#52488e;--on:white}.observe *{box-sizing:border-box}.obs-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.obs-head h1{font-size:clamp(38px,6vw,78px);line-height:1;letter-spacing:-.07em;margin:10px 0;font-weight:900}.obs-head h1 span{color:var(--accent)}.eyebrow{font:700 11px 'DM Mono',monospace;color:var(--muted)}.note{font-size:12px;color:var(--muted);padding:12px 0;border-bottom:1px solid var(--line);margin:14px 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.metrics>div,.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(12px,2vw,20px);min-width:0}.metrics span{font-size:12px;color:var(--muted);display:block}.metrics strong{font-size:clamp(24px,3.5vw,42px);letter-spacing:-.05em;overflow-wrap:anywhere;display:block}.observe h2{font-size:clamp(19px,2.4vw,27px);margin:0 0 14px;letter-spacing:-.03em}.observe h3{font-size:14px;font-weight:700;margin:0 0 10px}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.lanes>div{border:1px solid var(--line);padding:12px;min-height:112px}.tokens{display:flex;flex-wrap:wrap;gap:5px}.tokens :global(span){font:700 11px 'DM Mono',monospace;background:var(--accent);color:var(--on);padding:5px;overflow-wrap:anywhere}.tokens :global(small){color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.observe button{font:700 13px 'DM Sans',sans-serif;padding:11px 13px;min-height:42px;background:var(--accent);color:var(--on);border:1px solid var(--accent);cursor:pointer}.observe button:disabled{opacity:.45;cursor:not-allowed}.observe button:focus-visible,.observe select:focus-visible{outline:2px solid var(--text);outline-offset:3px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.observe ol{list-style:none;padding:0;margin:0;max-height:280px;overflow:auto}.observe ol :global(li),[data-projection] :global(p){border-top:1px solid var(--line);padding:9px 0;font-size:13px;margin:0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}.controls label{font-size:12px;display:grid;gap:5px;font-weight:700}.controls select{width:100%;min-width:0;padding:9px;background:var(--bg);color:var(--text);border:1px solid var(--line);font:inherit}.observe pre,.observe code{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 'DM Mono',monospace;background:var(--bg);padding:10px;display:block}.bar-label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:15px 0 5px}.bar-track{background:var(--bg);height:22px}.bar-track>div{height:100%;background:var(--accent);min-width:0}.table-wrap{overflow:auto}.observe table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.observe th,.observe :global(td){padding:8px 5px;border-bottom:1px solid var(--line)}[data-equivalent]{font-weight:700;font-size:13px}@media(max-width:650px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.lanes{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.observe h1{overflow-wrap:anywhere}}
+</style>

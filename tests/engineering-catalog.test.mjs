@@ -31,3 +31,17 @@ test('game collection lifecycle, duplicate guard and metrics',()=>{
  assert(!validState({...s,next:1},true));s=deleteGame(s,id);assert.equal(s.items.length,4);
  assert.throws(()=>saveGame(s,{title:'Test',platform:'PC',status:'playing',hours:-2}),/invalid/);
 });
+
+import {flowSeed,flowAction,generateOrders,buildIndex,runQuery,regions,statuses} from '../src/data/engineering-observability.mjs';
+test('consumer interrupted after projection can retry without duplicate business effects',()=>{
+ let s=flowSeed();for(const action of ['order','relay','duplicate','crash','consume','consume'])s=flowAction(s,action);
+ assert.equal(s.queue.length,0);assert.deepEqual(s.inbox,[1]);assert.equal(s.projection.length,1);
+ assert.equal(s.log.filter(x=>x.kind==='ignored').length,2);
+ assert.equal(flowAction(s,'consume'),s);
+});
+test('composite index and full scan yield identical matching records and totals',()=>{
+ const rows=generateOrders(12000),index=buildIndex(rows);for(const region of regions)for(const status of statuses){
+  const a=runQuery(rows,index,region,status,'scan'),b=runQuery(rows,index,region,status,'index');
+  assert.deepEqual(a.preview,b.preview);assert.equal(a.matched,b.matched);assert.equal(a.totalCents,b.totalCents);assert(b.examined<a.examined);
+ }
+});
