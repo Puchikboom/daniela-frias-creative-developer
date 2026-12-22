@@ -11,6 +11,22 @@ try{
  browser=await chromium.launch();
  for(const lang of ['en','es']){
   const page=await browser.newPage({viewport:{width:390,height:844}});
+  await page.goto(origin+'/'+lang+'/work/');
+  const visualSlugs=['lunaria','threadlab','synova','vinewinner','herb-agency','shuttleflow','fitonist','lintas','automatepro','collaborative-board','carelink'];
+  assert.equal(await page.locator('[data-work-card]').count(),11);
+  for(const slug of visualSlugs){
+    const card=page.locator('[data-work-card][href="/'+lang+'/work/'+slug+'/"]');
+    assert.equal(await card.count(),1);
+    assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
+  }
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),17);
+  await page.locator('[data-category-filter=systems]').click();
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),4);
+  assert.equal(await page.locator('[data-work-card]:visible').count(),11);
+  await page.locator('[data-filter=concept]').click();
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),4);
+  await page.locator('[data-filter=all]').click();
+  assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
   assert.equal(await page.locator('[data-engineering-project]').count(),17);
