@@ -1,0 +1,108 @@
+---
+import {platforms,gameStates,requestStates} from '../data/engineering-demo-models.mjs';
+const {lang,game}=Astro.props;
+const es=lang==='es';
+const t=(en,sp)=>es?sp:en;
+const labels={draft:t('Draft','Borrador'),submitted:t('Pending','Pendiente'),approved:t('Approved','Aprobada'),rejected:t('Rejected','Rechazada'),backlog:t('Backlog','Pendientes'),playing:t('Playing','En juego'),completed:t('Completed','Terminados'),created:t('Created','Creada')};
+---
+<section class:list={['product-demo',game?'game':'enterprise']} data-product-demo data-game={String(game)} data-lang={lang} data-labels={JSON.stringify(labels)}>
+ <header class="product-header">
+  <div><p class="product-eyebrow">{game?'PERSONAL GAME LIBRARY':'PROCUREMENT WORKSPACE'}</p><h1>{game?'GameVault':'Enterprise Core'}<span>.</span></h1><p>{game?t('Track the games you own, play and finish.','Organiza los juegos que tienes, juegas y terminas.'):t('Manage purchase requests from draft to decision.','Gestiona solicitudes de compra: del borrador a la decisión.')}</p></div>
+  <button type="button" data-reset class="secondary">{t('Reset demo','Restablecer demo')}</button>
+ </header>
+ <p class="demo-note">{t('Interactive browser simulation with fictional data. Changes stay on this device; the GitHub backend is separate.','Simulación interactiva con datos ficticios. Los cambios se guardan en este dispositivo; el backend de GitHub es independiente.')}</p>
+ <div class="metrics">
+  {(game?[t('Library','Biblioteca'),t('Completed','Terminados'),t('Hours played','Horas jugadas')]:[t('Requests','Solicitudes'),t('Awaiting review','Por revisar'),t('Approved budget','Presupuesto aprobado')]).map((label,i)=><div><span>{label}</span><strong data-metric={i}>—</strong></div>)}
+ </div>
+ <div class="workspace">
+  <section class="list-panel">
+   <div class="panel-heading"><h2>{game?t('Your collection','Tu colección'):t('Purchase requests','Solicitudes de compra')}</h2><button data-new type="button" class="primary">+ {game?t('Add game','Añadir juego'):t('New request','Nueva solicitud')}</button></div>
+   <div class="filters"><label>{t('Search','Buscar')}<input data-search type="search" placeholder={game?t('Game or platform','Juego o plataforma'):t('Request or team','Solicitud o equipo')}/></label><label>{t('Status','Estado')}<select data-filter><option value="all">{t('All','Todos')}</option>{(game?gameStates:requestStates).map(s=><option value={s}>{labels[s]}</option>)}</select></label></div>
+   <p data-empty hidden>{t('No matching records.','No hay resultados.')}</p>
+   <div data-records class="records"></div>
+  </section>
+  <aside class="detail-panel">
+   <h2 data-detail-title>{game?t('Game details','Detalles del juego'):t('Request details','Detalles de solicitud')}</h2>
+   <form data-form hidden>
+    <label>{t('Title','Título')}<input name="title" required maxlength="90"/></label>
+    {game?<><label>{t('Platform','Plataforma')}<select name="platform">{platforms.map(p=><option>{p}</option>)}</select></label><label>{t('Status','Estado')}<select name="status">{gameStates.map(s=><option value={s}>{labels[s]}</option>)}</select></label><label>{t('Play time (hours)','Tiempo de juego (horas)')}<input name="hours" type="number" required min="0" max="10000" step="0.1" value="0"/></label></>:<><label>{t('Team','Equipo')}<input name="team" required maxlength="50"/></label><label>{t('Amount (USD)','Monto (USD)')}<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required/></label></>}
+    <button type="submit" class="primary">{t('Save','Guardar')}</button>
+   </form>
+   <div data-details></div>
+   <div data-actions class="actions"></div>
+   <p data-message role="status" aria-live="polite"></p>
+  </aside>
+ </div>
+ {!game&&<section class="audit"><div class="panel-heading"><h2>{t('Activity log','Registro de actividad')}</h2><span>{t('Newest first','Más recientes primero')}</span></div><ol data-audit></ol></section>}
+</section>
+<script>
+import {enterpriseSeed,gameSeed,createRequest,transition,saveGame,deleteGame,metrics,validState} from '../data/engineering-demo-models.mjs';
+const root=document.querySelector<HTMLElement>('[data-product-demo]');
+if(root){
+ const game=root.dataset.game==='true',es=root.dataset.lang==='es',t=(en:string,sp:string)=>es?sp:en;
+ const labels=JSON.parse(root.dataset.labels||'{}');
+ const $=(s:string)=>root.querySelector(s) as HTMLElement;
+ const form=$('[data-form]') as HTMLFormElement,search=$('[data-search]') as HTMLInputElement,filter=$('[data-filter]') as HTMLSelectElement;
+ const key='df-portfolio-demo-v1-'+(game?'gamevault':'enterprise');
+ const seed=()=>game?gameSeed():enterpriseSeed();
+ let state:any=seed(),selected:number|null=null,editing=false;
+ try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(validState(stored,game))state=stored;}catch{}
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
+ const money=(n:number)=>new Intl.NumberFormat(es?'es-VE':'en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+ const number=(n:number)=>new Intl.NumberFormat(es?'es-VE':'en-US',{maximumFractionDigits:1}).format(n);
+ const message=(value:string)=>{$('[data-message]').textContent=value;};
+ const elem=(tag:string,value:string,cls='')=>{const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;return node;};
+ const error=(e:unknown)=>{const code=e instanceof Error?e.message:'';message(code==='conflict'?t('Conflict detected. Record unchanged: the expected version is stale.','Conflicto detectado. Registro intacto: la versión esperada está desactualizada.'):code==='duplicate'?t('That title already exists for this platform.','Ese título ya existe para esta plataforma.'):t('Invalid operation. Check the fields and current state.','Operación no válida. Revisa los campos y el estado.'));};
+ const field=(name:string,value:string)=>{(form.elements.namedItem(name) as HTMLInputElement).value=value;};
+ const action=(label:string,fn:()=>void,cls='secondary',id='')=>{const b=elem('button',label,cls) as HTMLButtonElement;b.type='button';b.dataset.demoAction=id;b.addEventListener('click',fn);$('[data-actions]').append(b);};
+ function render(){
+  root.querySelectorAll('[data-metric]').forEach((el,i)=>{const value=metrics(state,game)[i];el.textContent=!game&&i===2?money(value):number(value);});
+  const records=$('[data-records]');records.replaceChildren();
+  const query=search.value.trim().toLowerCase();
+  const rows=state.items.filter((r:any)=>(filter.value==='all'||r.status===filter.value)&&[r.title,r.team,r.platform].filter(Boolean).join(' ').toLowerCase().includes(query));
+  $('[data-empty]').hidden=rows.length!==0;
+  for(const row of rows){
+   const b=elem('button','','record') as HTMLButtonElement;b.type='button';b.dataset.record=String(row.id);b.setAttribute('aria-pressed',String(row.id===selected&&!editing));
+   const mark=elem('span',game?row.title.slice(0,2).toUpperCase():'#'+String(row.id).padStart(3,'0'),'record-mark');
+   const text=elem('span','','record-text');text.append(elem('strong',row.title),elem('small',game?row.platform:row.team));
+   const end=elem('span','','record-end');end.append(elem('span',labels[row.status],'state-tag '+row.status),elem('small',game?number(row.hours)+' h':money(row.amount)));
+   b.append(mark,text,end);b.addEventListener('click',()=>{selected=row.id;editing=false;message('');render();});records.append(b);
+  }
+  const row=state.items.find((r:any)=>r.id===selected);
+  const details=$('[data-details]');details.replaceChildren();$('[data-actions]').replaceChildren();
+  form.hidden=!editing;
+  $('[data-detail-title]').textContent=editing?(selected===null?t('New record','Nuevo registro'):t('Edit game','Editar juego')):(game?t('Game details','Detalles del juego'):t('Request details','Detalles de solicitud'));
+  if(editing){action(t('Cancel','Cancelar'),()=>{editing=false;render();},'secondary','cancel');}
+  else if(row){
+   details.append(elem('h3',row.title),elem('p',labels[row.status],'state-tag '+row.status),elem('p',game?row.platform+' · '+number(row.hours)+' h':row.team+' · '+money(row.amount)));
+   if(game){
+    action(t('Edit','Editar'),()=>openForm(row),'primary','edit');
+    action(t('Remove','Eliminar'),()=>{if(!window.confirm(t('Remove this game from your library?','¿Eliminar este juego de la colección?')))return;state=deleteGame(state,row.id);selected=null;save();render();message(t('Game removed.','Juego eliminado.'));},'secondary','remove');
+   }else{
+    details.append(elem('p',t('Version ','Versión ')+row.version,'version'));
+    const change=(status:string,version:number)=>{try{state=transition(state,row.id,status,version);save();render();message(t('Decision saved.','Cambio registrado.'));}catch(e){error(e);}};
+    if(row.status==='draft')action(t('Submit for review','Enviar a revisión'),()=>change('submitted',row.version),'primary','submit');
+    if(row.status==='submitted'){action(t('Approve','Aprobar'),()=>change('approved',row.version),'primary','approve');action(t('Reject','Rechazar'),()=>change('rejected',row.version),'secondary','reject');}
+    if(row.version>1)action(t('Test stale version','Probar versión antigua'),()=>change('approved',row.version-1),'secondary','stale');
+   }
+  }else details.append(elem('p',t('Select a record to inspect it, or create a new one.','Selecciona un registro para inspeccionarlo o crea uno nuevo.')));
+  if(!game){
+   const audit=$('[data-audit]');audit.replaceChildren();
+   for(const event of state.events){const row=state.items.find((r:any)=>r.id===event.id);const li=elem('li','');li.append(elem('strong',labels[event.action]),elem('span',row?.title||'#'+event.id),elem('small','v'+event.version));audit.append(li);}
+  }
+ }
+ function openForm(row:any=null){
+  selected=row?.id??null;editing=true;form.reset();message('');
+  if(row){field('title',row.title);field('platform',row.platform);field('status',row.status);field('hours',String(row.hours));}
+  render();(form.elements.namedItem('title') as HTMLElement).focus();
+ }
+ $('[data-new]').addEventListener('click',()=>openForm());
+ search.addEventListener('input',render);filter.addEventListener('change',render);
+ $('[data-reset]').addEventListener('click',()=>{state=seed();selected=null;editing=false;search.value='';filter.value='all';save();message(t('Demo reset.','Demo restablecida.'));render();});
+ form.addEventListener('submit',e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(form));const id=selected??state.next;state=game?saveGame(state,data,selected):createRequest(state,data);selected=id;editing=false;search.value='';filter.value='all';save();render();message(t('Record saved.','Registro guardado.'));}catch(e){error(e);}});
+ selected=state.items[0]?.id??null;render();
+}
+</script>
+<style>
+.product-demo{--surface:#fffdf5;--base:#e5ebd9;--ink:#18342e;--muted:#48635a;--edge:#adbcb0;--accent:#183f31;--on:#f7ffec;background:var(--base);color:var(--ink);border:1px solid var(--ink);padding:clamp(16px,3vw,36px);font-family:'DM Sans',sans-serif;min-width:0}.game{--surface:#242235;--base:#171627;--ink:#f3eefc;--muted:#bcb3d5;--edge:#514962;--accent:#d2ef80;--on:#201c2a}.product-demo *{box-sizing:border-box}.product-demo [hidden]{display:none!important}.product-header,.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.product-eyebrow{font:700 11px 'DM Mono',monospace;letter-spacing:.08em;color:var(--muted)}.product-header h1{font-size:clamp(36px,6vw,78px);line-height:1;letter-spacing:-.07em;margin:8px 0;font-weight:900}.product-header h1 span{color:var(--accent)}.product-header p{margin:8px 0}.demo-note{font-size:12px;color:var(--muted);border-bottom:1px solid var(--edge);padding:12px 0;margin:8px 0 20px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}.metrics>div{background:var(--surface);padding:clamp(12px,2vw,22px);border:1px solid var(--edge)}.metrics span{display:block;font-size:12px;color:var(--muted);font-weight:700}.metrics strong{display:block;font-size:clamp(24px,3.5vw,45px);letter-spacing:-.05em;overflow-wrap:anywhere;margin-top:5px}.workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:start}.list-panel,.detail-panel,.audit{background:var(--surface);border:1px solid var(--edge);padding:clamp(13px,2vw,23px);min-width:0}.product-demo h2{font-size:clamp(19px,2.5vw,26px);margin:0 0 12px;letter-spacing:-.035em}.product-demo :global(button){border:1px solid var(--edge);background:transparent;color:var(--ink);padding:10px 13px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;min-height:40px;text-align:center}.product-demo :global(button.primary){background:var(--accent);border-color:var(--accent);color:var(--on)}.product-demo :global(button:hover){outline:1px solid var(--ink);outline-offset:2px}.product-demo :global(:focus-visible){outline:2px solid var(--ink);outline-offset:3px}.filters{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:12px 0}.product-demo label{display:grid;gap:5px;font-size:12px;font-weight:700;min-width:0}.product-demo input,.product-demo select{width:100%;min-width:0;background:var(--base);border:1px solid var(--edge);color:var(--ink);padding:10px;font:inherit;font-size:14px;border-radius:0}.records{display:grid;gap:7px}.product-demo :global(.record){width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:12px 9px}.product-demo :global(.record[aria-pressed=true]){border:2px solid var(--accent);padding:11px 8px;background:var(--base)}.product-demo :global(.record-mark){font:700 11px 'DM Mono',monospace;background:var(--base);border:1px solid var(--edge);padding:10px 6px;text-align:center}.game :global(.record-mark){background:#55446c;color:#fff;min-width:42px;padding:15px 7px}.product-demo :global(.record-text),.product-demo :global(.record-end){display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.product-demo :global(.record-text strong){font-size:14px}.product-demo :global(.record-end){text-align:right;justify-items:end}.product-demo :global(small){font-size:11px;color:var(--muted)}.product-demo :global(.state-tag){font-size:10px;text-transform:uppercase;letter-spacing:.04em;display:inline-block;border:1px solid var(--edge);padding:3px 5px;width:fit-content;font-weight:800}.product-demo :global(.approved),.product-demo :global(.completed){background:#c8e5bb;color:#173b27}.product-demo :global(.submitted),.product-demo :global(.playing){background:#edcf9b;color:#503512}.product-demo :global(.rejected){background:#f1bbc2;color:#6a1d32}.detail-panel :global(h3){font-size:26px;line-height:1.12;margin:12px 0;overflow-wrap:anywhere}.detail-panel form{display:grid;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}.detail-panel [data-message]{font-size:13px;color:var(--muted);line-height:1.5}.audit{margin-top:12px}.audit ol{list-style:none;padding:0;margin:0}.audit :global(li){display:grid;grid-template-columns:minmax(80px,.5fr) minmax(0,1.5fr) auto;gap:10px;border-top:1px solid var(--edge);padding:12px 0;font-size:13px;overflow-wrap:anywhere}.audit .panel-heading span{font-size:12px;color:var(--muted)}@media(max-width:760px){.workspace{grid-template-columns:1fr}.metrics{gap:5px}.metrics strong{font-size:clamp(18px,5vw,32px)}.metrics>div{padding:10px 7px}.metrics span{font-size:10px}.product-demo :global(.record-mark){display:none}.product-demo :global(.record){grid-template-columns:minmax(0,1fr) auto}}
+</style>
