@@ -113,3 +113,11 @@ test('editorial publish and stale edits preserve revision history',()=>{
  s=editorialStep(s,'save',2,{title:'Updated',body:'Text'});assert.equal(s.entry.status,'draft');assert.equal(s.revisions.length,3);
  assert.equal(s.revisions[1].status,'published');assert.equal(s.entry.version,3);
 });
+
+import {seed as fieldSeed,valid as fieldValid,progress as fieldProgress,ready as fieldReady,update as fieldUpdate,submit as fieldSubmit} from '../src/data/engineering-fieldnote.mjs';
+test('Fieldnote enforces complete observations, issue notes and immutable submission',()=>{
+ let s=fieldSeed();assert(fieldValid(s));assert.throws(()=>fieldSubmit(s),/incomplete/);
+ s=fieldUpdate(s,'access','pass','');s=fieldUpdate(s,'lighting','issue','');s=fieldUpdate(s,'signage','pass','');s=fieldUpdate(s,'workspace','pass','');
+ assert.equal(fieldProgress(s).done,4);assert(!fieldReady(s));s=fieldUpdate(s,'lighting','issue','Fictional note');assert(fieldReady(s));
+ s=fieldSubmit(s);assert(fieldValid(s));assert.throws(()=>fieldUpdate(s,'access','pending',''),/locked/);assert(!fieldValid({...s,items:[]}));
+});
