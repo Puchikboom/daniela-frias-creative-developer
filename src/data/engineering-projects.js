@@ -30,7 +30,7 @@ export const engineeringProjects = [
       "es": "Prototipo local sin identidad, RBAC ni despliegue productivo."
     },
     "run": 51073735571,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/enterprise-core/",
     "featured": true
   },
   {
@@ -234,7 +234,7 @@ export const engineeringProjects = [
       "es": "Prototipo local de un usuario. Sin cuenta, nube, metadatos externos ni E2E de navegador."
     },
     "run": 51073238182,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/gamevault/",
     "featured": true
   },
   {
@@ -581,3 +581,4 @@ export const engineeringProjects = [
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
+
