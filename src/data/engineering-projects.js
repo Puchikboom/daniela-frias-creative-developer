@@ -200,7 +200,7 @@ export const engineeringProjects = [
       "es": "Solo comprobaciones automáticas; falta revisión manual de accesibilidad."
     },
     "run": 51075654589,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/a11y-inspector/",
     "featured": true
   },
   {
@@ -337,7 +337,7 @@ export const engineeringProjects = [
       "es": "Registros ficticios en memoria, sin base de datos ni identidad."
     },
     "run": 50884968539,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/operations-hub/",
     "featured": false
   },
   {
@@ -439,7 +439,7 @@ export const engineeringProjects = [
       "es": "Datos ficticios, no data warehouse ni servicio analítico en vivo."
     },
     "run": 51071710641,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/data-analysis-lab/",
     "featured": false
   },
   {
@@ -581,6 +581,7 @@ export const engineeringProjects = [
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
+
 
 
 

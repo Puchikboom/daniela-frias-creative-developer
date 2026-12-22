@@ -128,12 +128,43 @@ try{
   await page.locator('[data-export]').click();
   assert.equal((await download).suggestedFilename(),'wp2astro-demo-manifest.json');
   assert(await page.locator('[data-quality]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/operations-hub/');
+  await page.locator('[data-i-form]').waitFor();
+  await page.locator('[name=title]').fill('Browser work order');
+  await page.locator('[name=priority]').selectOption('high');
+  await page.locator('[data-i-form] button').click();
+  assert.equal(await page.locator('[data-i-metric=open]').textContent(),'2');
+  await page.locator('[data-i-advance="4"]').click();
+  await page.locator('[data-i-advance="4"]').click();
+  assert.equal(await page.locator('[data-i-metric=completed]').textContent(),'2');
+  assert(await page.locator('[data-insights]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/a11y-inspector/');
+  await page.locator('[data-i-run]').waitFor();
+  assert.equal(await page.locator('[data-i-metric=failed]').textContent(),'0');
+  await page.locator('[data-i-label]').uncheck();
+  await page.locator('[data-i-color]').selectOption('#aaaaaa');
+  await page.locator('[data-i-width]').selectOption('600');
+  await page.locator('[data-i-run]').click();
+  assert.equal(await page.locator('[data-i-metric=failed]').textContent(),'3');
+  assert.equal(await page.locator('[data-i-metric=overflow]').textContent(),'210 px');
+  await page.locator('[data-i-reset]').click();
+  assert.equal(await page.locator('[data-i-metric=failed]').textContent(),'0');
+  assert(await page.locator('[data-insights]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/data-analysis-lab/');
+  await page.locator('[data-i-chart] .chart-row').first().waitFor();
+  assert.equal(await page.locator('[data-i-metric=records]').textContent(),'54');
+  await page.locator('[data-i-region]').selectOption('North');
+  await page.locator('[data-i-category]').selectOption('QA');
+  assert.equal(await page.locator('[data-i-metric=records]').textContent(),'6');
+  assert.equal(await page.locator('[data-i-chart] .chart-row').count(),6);
+  assert(await page.locator('[data-insights]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.close();
  }
 }finally{
  await browser?.close();
  if(server.pid){try{process.kill(-server.pid,'SIGTERM');}catch{}}
 }
+
 
 
 

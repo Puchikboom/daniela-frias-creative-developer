@@ -59,3 +59,21 @@ test('migration stages only published pages and posts with unique paths, redirec
  const b=stageMigration(wpFixture,{type:'post',prefix:'/blog/'});assert.equal(b.items.length,2);assert.equal(b.items[1].path,'/blog/field-notes-2/');
  assert.throws(()=>stageMigration(wpFixture,{prefix:'bad'}),/Invalid/);
 });
+
+import {orderSeed,addOrder,advanceOrder,contrast,inspectFixture,analyticsRows,analyze} from '../src/data/engineering-operations-insights.mjs';
+test('operations work order creation and legal transitions',()=>{
+ let rows=addOrder(orderSeed(),{title:'QA release',team:'Engineering',priority:'high'});
+ assert.equal(rows[3].id,4);assert.throws(()=>advanceOrder(rows,4,'completed'),/Invalid/);
+ rows=advanceOrder(rows,4,'in-progress');rows=advanceOrder(rows,4,'completed');assert.equal(rows[3].status,'completed');
+ assert.throws(()=>addOrder(rows,{title:' ',team:'Engineering',priority:'normal'}),/Invalid/);
+});
+test('controlled accessibility checks compute luminance and viewport overflow',()=>{
+ assert.equal(contrast('#000000','#ffffff'),21);assert.equal(inspectFixture().failed,0);
+ const r=inspectFixture({label:false,foreground:'#aaaaaa',width:600,viewport:390});
+ assert.equal(r.failed,3);assert.equal(r.overflow,210);assert(r.ratio<4.5);
+});
+test('analytics filters preserve monthly aggregate and exact totals',()=>{
+ const rows=analyticsRows(),all=analyze(rows),a=analyze(rows,{region:'North',category:'QA'});
+ assert.equal(all.records,54);assert.equal(a.records,6);assert.equal(a.monthly.reduce((s,r)=>s+r.revenue,0),a.revenue);
+ assert.equal(a.average,a.revenue/a.orders);assert.equal(analyze(rows,{region:'unknown'}).average,0);
+});
