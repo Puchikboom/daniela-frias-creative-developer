@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {engineeringProjects,repositoryUrl,evidenceUrl} from '../src/data/engineering-projects.js';
 import {initialWorkflow,workflowStep,initialOutbox,outboxStep} from '../src/data/engineering-simulation.mjs';
-test('catalogue has 20 distinct and bilingual cases',()=>{
- assert.equal(engineeringProjects.length,20);assert.equal(new Set(engineeringProjects.map(p=>p.slug)).size,20);
+test('catalogue has 23 distinct and bilingual cases',()=>{
+ assert.equal(engineeringProjects.length,23);assert.equal(new Set(engineeringProjects.map(p=>p.slug)).size,23);
  for(const p of engineeringProjects){for(const key of ['problem','decision','evidence','scope'])for(const lang of ['en','es'])assert(p[key][lang].length>10);assert(p.flow.length===3);assert(repositoryUrl(p).startsWith('https://github.com/Puchikboom/'));assert(evidenceUrl(p).includes('/actions'));}
 });
 test('stale decision cannot change accepted transition',()=>{
@@ -133,3 +133,5 @@ test('Daymark recalculates progress through add, toggle and remove',()=>{
  s=addTask(s,'QA',30);s=toggle(s,4);assert.deepEqual(focusStats(s),{done:2,total:4,remaining:45});
  s=remove(s,1);assert.equal(focusStats(s).remaining,20);assert.throws(()=>addTask(s,'',15),/invalid/);
 });
+
+test('AI cases link to the real repositories and retrieval lab',()=>{const ai=engineeringProjects.filter(p=>p.category==='ai');assert.equal(ai.length,3);assert.equal(repositoryUrl(ai.find(p=>p.slug==='evidence-api')),'https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/evidence-api');assert(evidenceUrl(ai.find(p=>p.slug==='localai-studio')).endsWith('/49373038700'));assert(evidenceUrl(ai.find(p=>p.slug==='modelbench')).endsWith('/49374536529'));});
