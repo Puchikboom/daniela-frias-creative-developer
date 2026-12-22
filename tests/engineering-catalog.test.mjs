@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {engineeringProjects,repositoryUrl,evidenceUrl} from '../src/data/engineering-projects.js';
 import {initialWorkflow,workflowStep,initialOutbox,outboxStep} from '../src/data/engineering-simulation.mjs';
-test('catalogue has 19 distinct and bilingual cases',()=>{
- assert.equal(engineeringProjects.length,19);assert.equal(new Set(engineeringProjects.map(p=>p.slug)).size,19);
+test('catalogue has 20 distinct and bilingual cases',()=>{
+ assert.equal(engineeringProjects.length,20);assert.equal(new Set(engineeringProjects.map(p=>p.slug)).size,20);
  for(const p of engineeringProjects){for(const key of ['problem','decision','evidence','scope'])for(const lang of ['en','es'])assert(p[key][lang].length>10);assert(p.flow.length===3);assert(repositoryUrl(p).startsWith('https://github.com/Puchikboom/'));assert(evidenceUrl(p).includes('/actions'));}
 });
 test('stale decision cannot change accepted transition',()=>{
@@ -120,4 +120,16 @@ test('Fieldnote enforces complete observations, issue notes and immutable submis
  s=fieldUpdate(s,'access','pass','');s=fieldUpdate(s,'lighting','issue','');s=fieldUpdate(s,'signage','pass','');s=fieldUpdate(s,'workspace','pass','');
  assert.equal(fieldProgress(s).done,4);assert(!fieldReady(s));s=fieldUpdate(s,'lighting','issue','Fictional note');assert(fieldReady(s));
  s=fieldSubmit(s);assert(fieldValid(s));assert.throws(()=>fieldUpdate(s,'access','pending',''),/locked/);assert(!fieldValid({...s,items:[]}));
+});
+
+import {bookingSeed,book,cancel,validBooking,focusSeed,addTask,toggle,remove,focusStats,validFocus} from '../src/data/engineering-mobile-products.mjs';
+test('Stillroom prevents conflicting local reservations and releases cancelled slots',()=>{
+ let s=bookingSeed();assert(validBooking(s));assert.throws(()=>book(s,'Oak','2027-01-06','10:30'),/conflict/);
+ s=book(s,'Oak','2027-01-06','09:00');assert.equal(s.bookings.length,2);s=cancel(s,2);assert.equal(s.bookings.length,1);
+ assert.equal(book(s,'Oak','2027-01-06','09:00').bookings.length,2);assert.throws(()=>book(s,'Oak','bad','09:00'),/invalid/);
+});
+test('Daymark recalculates progress through add, toggle and remove',()=>{
+ let s=focusSeed();assert(validFocus(s));assert.deepEqual(focusStats(s),{done:1,total:3,remaining:45});
+ s=addTask(s,'QA',30);s=toggle(s,4);assert.deepEqual(focusStats(s),{done:2,total:4,remaining:45});
+ s=remove(s,1);assert.equal(focusStats(s).remaining,20);assert.throws(()=>addTask(s,'',15),/invalid/);
 });

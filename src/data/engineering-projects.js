@@ -648,6 +648,41 @@ export const engineeringProjects = [
   "demo": "/{lang}/engineering/demos/forge-cms/",
   "featured": true
 }
+,
+{
+  "slug": "atlas-api-gateway",
+  "name": "Atlas API Gateway",
+  "category": "systems",
+  "stack": [
+    "C#",
+    "ASP.NET Core 8",
+    "Redis 7"
+  ],
+  "flow": [
+    "Loopback client",
+    "Redis atomic quota",
+    "Fixed catalog upstream"
+  ],
+  "problem": {
+    "en": "A gateway needs a bounded request quota before forwarding traffic to a fixed upstream.",
+    "es": "Un gateway necesita una cuota de solicitudes limitada antes de reenviar tráfico a un servicio fijo."
+  },
+  "decision": {
+    "en": "Atomic Redis Lua counter with expiry, HTTP 429 and Retry-After, fixed loopback route and JSON schema validation.",
+    "es": "Contador Lua atómico en Redis con expiración, HTTP 429 y Retry-After, ruta local fija y validación de esquema JSON."
+  },
+  "evidence": {
+    "en": "GitHub Actions compiled .NET 8 and ran a concurrent ten-request burst against disposable Redis, verifying five successes, five throttled responses and window reset.",
+    "es": "GitHub Actions compiló .NET 8 y ejecutó diez solicitudes simultáneas con Redis desechable, verificando cinco éxitos, cinco límites y reinicio de ventana."
+  },
+  "scope": {
+    "en": "Local prototype; global fixed-window quota, not tenant-specific. No authentication, production deployment or throughput SLA.",
+    "es": "Prototipo local con cuota global de ventana fija, sin aislamiento por usuario, autenticación, despliegue productivo ni SLA."
+  },
+  "run": 51116516339,
+  "demo": null,
+  "featured": true
+}
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');

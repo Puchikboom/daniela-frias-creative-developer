@@ -19,21 +19,21 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),19);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),20);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),5);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.locator('[data-filter=concept]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),5);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   await page.locator('[data-filter=all]').click();
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),19);
+  assert.equal(await page.locator('[data-engineering-project]').count(),20);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),5);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),19);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),20);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -218,6 +218,28 @@ try{
   await page.locator('[data-f-submit]').click();
   assert(await page.locator('[data-f-export]').isVisible());
   assert(await page.locator('[data-fieldnote]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/work/stillroom/');
+  await page.locator('[data-m-reset]').click();
+  assert(await page.locator('input[value="10:30"]').isDisabled());
+  await page.locator('input[value="09:00"]').check();
+  await page.locator('[data-m-book]').click();
+  assert(await page.locator('input[value="09:00"]').isDisabled());
+  await page.reload();
+  assert.equal(await page.locator('[data-booking-id]').count(),2);
+  await page.locator('[data-booking-id="2"] button').click();
+  assert(!(await page.locator('input[value="09:00"]').isDisabled()));
+  assert(await page.locator('[data-mobile-product]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/work/daymark/');
+  await page.locator('[data-m-reset]').click();
+  await page.locator('[name=title]').fill('Browser task');
+  await page.locator('[name=minutes]').fill('30');
+  await page.locator('[data-m-form] button').click();
+  assert.equal(await page.locator('[data-m-minutes]').textContent(),'75');
+  await page.locator('[data-task-id="4"] input').check();
+  assert.equal(await page.locator('[data-m-minutes]').textContent(),'45');
+  await page.reload();
+  assert(await page.locator('[data-task-id="4"] input').isChecked());
+  assert(await page.locator('[data-mobile-product]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.close();
  }
 }finally{
