@@ -46,9 +46,46 @@ try{
   assert.equal(await page.locator('[data-value=projection]').textContent(),'1');
   assert.equal(await page.locator('[data-value=queue]').textContent(),'0');
   assert(await page.locator('.case-page').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'case content fits mobile');
+  await page.goto(origin+'/'+lang+'/engineering/cases/enterprise-core/');
+  await page.locator('a[href="/'+lang+'/engineering/demos/enterprise-core/"]').click();
+  await page.locator('[data-record]').first().waitFor();
+  await page.locator('[data-new]').click();
+  await page.locator('[name=title]').fill('Browser check');
+  await page.locator('[name=team]').fill('QA');
+  await page.locator('[name=amount]').fill('125');
+  await page.locator('[data-form] button[type=submit]').click();
+  await page.locator('[data-demo-action=submit]').click();
+  await page.locator('[data-demo-action=approve]').click();
+  await page.locator('[data-demo-action=stale]').click();
+  assert.match(await page.locator('[data-message]').textContent(),/Conflict|Conflicto/);
+  assert.equal(await page.locator('[data-audit] li').count(),6);
+  await page.reload();
+  await page.locator('[data-record]').first().waitFor();
+  assert.equal(await page.locator('[data-record]').count(),4);
+  await page.locator('[data-reset]').click();
+  assert.equal(await page.locator('[data-record]').count(),3);
+  assert(await page.locator('[data-product-demo]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.goto(origin+'/'+lang+'/engineering/demos/gamevault/');
+  await page.locator('[data-record]').first().waitFor();
+  await page.locator('[data-new]').click();
+  await page.locator('[name=title]').fill('Browser game');
+  await page.locator('[name=status]').selectOption('completed');
+  await page.locator('[name=hours]').fill('5');
+  await page.locator('[data-form] button[type=submit]').click();
+  await page.locator('[data-search]').fill('Browser game');
+  assert.equal(await page.locator('[data-record]').count(),1);
+  await page.locator('[data-demo-action=edit]').click();
+  await page.locator('[name=hours]').fill('8');
+  await page.locator('[data-form] button[type=submit]').click();
+  assert.equal(await page.locator('[data-metric="2"]').textContent(),'44');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('[data-demo-action=remove]').click();
+  assert.equal(await page.locator('[data-record]').count(),4);
+  assert(await page.locator('[data-product-demo]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.close();
  }
 }finally{
  await browser?.close();
  if(server.pid){try{process.kill(-server.pid,'SIGTERM');}catch{}}
 }
+
