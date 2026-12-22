@@ -1,0 +1,51 @@
+---
+const {lang='en',slug}=Astro.props;
+const es=lang==='es';
+const workflow=slug==='enterprise-core';
+const labels=workflow?(es?['Borrador','Enviar','Aprobar','Rechazar','Reiniciar']:['Draft','Submit','Approve','Reject','Reset']):(es?['Crear orden','Publicar','Duplicar entrega','Consumir','Reiniciar']:['Create order','Publish','Duplicate delivery','Consume','Reset']);
+---
+<section class="simulation" data-simulation={slug} data-language={lang} aria-labelledby="simulation-heading">
+ <h2 id="simulation-heading">{es?'Explora el comportamiento':'Explore the behavior'}</h2>
+ <p>{workflow?(es?'Envía la solicitud y elige una decisión. Intenta después la decisión opuesta: la versión anterior ya no es válida.':'Submit the request and choose a decision. Then attempt the opposite decision: the old version is no longer valid.'):(es?'Crea una orden, publícala, duplica la entrega y consume los mensajes. La proyección debe cambiar una sola vez.':'Create an order, publish it, duplicate the delivery and consume the messages. The projection should change only once.')}</p>
+ <p class="simulation-note">{es?'Simulación didáctica en el navegador. No ejecuta el backend, PostgreSQL ni RabbitMQ. Los tests reales están en el repositorio.':'Educational browser simulation. It does not run the backend, PostgreSQL or RabbitMQ. Real tests are in the repository.'}</p>
+ <div class="simulation-grid">
+  {workflow?<><div><span>{es?'Estado':'State'}</span><strong data-value="state">{labels[0]}</strong></div><div><span>{es?'Versión':'Version'}</span><strong data-value="version">1</strong></div><div><span>{es?'Transiciones registradas':'Recorded transitions'}</span><strong data-value="events">0</strong></div></>:<>
+   <div><span>{es?'Órdenes':'Orders'}</span><strong data-value="orders">0</strong></div><div><span>{es?'Outbox pendiente':'Pending outbox'}</span><strong data-value="pending">0</strong></div><div><span>{es?'Mensajes por consumir':'Queued deliveries'}</span><strong data-value="queue">0</strong></div><div><span>{es?'Efectos de negocio':'Business effects'}</span><strong data-value="projection">0</strong></div>
+  </>}
+ </div>
+ <div class="simulation-actions">
+ {workflow?<><button type="button" data-action="submitted">{labels[1]}</button><button type="button" data-action="approved" disabled>{labels[2]}</button><button type="button" data-action="rejected" disabled>{labels[3]}</button><button type="button" data-action="reset">{labels[4]}</button></>:<>
+ <button type="button" data-action="order">{labels[0]}</button><button type="button" data-action="relay" disabled>{labels[1]}</button><button type="button" data-action="duplicate" disabled>{labels[2]}</button><button type="button" data-action="consume" disabled>{labels[3]}</button><button type="button" data-action="reset">{labels[4]}</button></>}
+ </div>
+ <p class="simulation-result" data-result role="status">{es?'Lista para comenzar.':'Ready to begin.'}</p>
+</section>
+<script>
+ import {initialWorkflow,workflowStep,initialOutbox,outboxStep} from '../data/engineering-simulation.mjs';
+ document.querySelectorAll<HTMLElement>('[data-simulation]').forEach(root=>{
+  const wf=root.dataset.simulation==='enterprise-core',es=root.dataset.language==='es';
+  let workflow=initialWorkflow(),outbox=initialOutbox();
+  const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-action]'));
+  const result=root.querySelector<HTMLElement>('[data-result]');
+  function setValue(key:string,value:string|number){const el=root.querySelector('[data-value="'+key+'"]');if(el)el.textContent=String(value);}
+  function render(){
+   if(wf){
+    const names:Record<string,string>=es?{draft:'Borrador',submitted:'Enviada',approved:'Aprobada',rejected:'Rechazada'}:{draft:'Draft',submitted:'Submitted',approved:'Approved',rejected:'Rejected'};
+    setValue('state',names[workflow.state]);setValue('version',workflow.version);setValue('events',workflow.events.length);
+    buttons.forEach(b=>{if(b.dataset.action==='submitted')b.disabled=workflow.state!=='draft';else if(b.dataset.action==='approved'||b.dataset.action==='rejected')b.disabled=workflow.state==='draft';});
+   }else{
+    for(const key of ['orders','pending','queue','projection'] as const)setValue(key,outbox[key]);
+    buttons.forEach(b=>{switch(b.dataset.action){case'order':b.disabled=Boolean(outbox.orders);break;case'relay':b.disabled=!outbox.pending;break;case'duplicate':b.disabled=!outbox.published;break;case'consume':b.disabled=!outbox.queue;break;}});
+   }
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+   const action=button.dataset.action??'';
+   if(action==='reset'){workflow=initialWorkflow();outbox=initialOutbox();if(result)result.textContent=es?'Simulación reiniciada.':'Simulation reset.';}
+   else if(wf){workflow=workflowStep(workflow,action);if(result)result.textContent=workflow.conflict?(es?'Conflicto: versión obsoleta. No se registra otra transición.':'Conflict: stale version. No extra transition recorded.'):(es?'Transición aceptada y evento registrado.':'Transition accepted and event recorded.');}
+   else{const previous=outbox;outbox=outboxStep(outbox,action);if(result)result.textContent=action==='consume'&&previous.inbox?(es?'Entrega duplicada reconocida sin volver a aplicar el efecto.':'Duplicate delivery acknowledged without applying the effect again.'):(es?'Acción registrada. Observa los contadores.':'Action recorded. Observe the counters.');}
+   render();
+  }));render();
+ });
+</script>
+<style>
+.simulation{background:#271e2d;color:#f5eee8;padding:clamp(22px,4vw,40px);border:1px solid #221c27}.simulation h2{margin:0 0 16px;font:900 clamp(26px,4vw,48px)/1.1 'DM Sans',sans-serif;letter-spacing:-.05em}.simulation>p{max-width:850px;line-height:1.6}.simulation-note{font-size:13px;color:#d9c9d8}.simulation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:25px 0}.simulation-grid>div{border:1px solid #8c8490;padding:16px;min-width:0}.simulation-grid span{display:block;font-size:12px}.simulation-grid strong{display:block;font-size:clamp(22px,3vw,36px);font-weight:900;color:#d6e59b;overflow-wrap:anywhere}.simulation-actions{display:flex;gap:8px;flex-wrap:wrap}.simulation-actions button{background:#d6e59b;color:#221c27;border:1px solid #d6e59b;padding:10px 14px;font-weight:800;cursor:pointer}.simulation-actions button:disabled{background:#3b3442;color:#b7acb7;border-color:#8c8490;cursor:default}.simulation-actions button:last-child{background:transparent;color:#f5eee8}.simulation-result{min-height:48px;border-top:1px solid #8c8490;padding-top:12px;margin-bottom:0}
+</style>
