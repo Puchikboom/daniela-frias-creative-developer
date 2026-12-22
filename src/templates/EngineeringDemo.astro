@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EngineeringProductDemo from '../components/EngineeringProductDemo.astro';
+import {repositoryUrl} from '../data/engineering-projects.js';
+const {lang,project}=Astro.props;
+const es=lang==='es';
+---
+<Layout lang={lang} page="work" title={project.name+' — Interactive demo — Daniela Frías'} description={project.problem[lang]}>
+ <main class="demo-page">
+  <nav aria-label={es?'Navegación de la demo':'Demo navigation'}><a href={`/${lang}/engineering/cases/${project.slug}/`}>← {es?'Caso técnico':'Technical case'}</a><a href={repositoryUrl(project)} target="_blank" rel="noopener noreferrer">{es?'Repositorio':'Repository'} ↗</a></nav>
+  <EngineeringProductDemo lang={lang} game={project.slug==='gamevault'}/>
+ </main>
+</Layout>
+<style>
+.demo-page{max-width:1360px;margin:0 auto;padding:115px clamp(14px,4vw,60px) 80px;min-width:0}.demo-page nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:15px;margin-bottom:22px;font-size:14px;font-weight:700}.demo-page nav a{text-decoration:underline;text-underline-offset:4px}
+</style>
