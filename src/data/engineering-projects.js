@@ -577,7 +577,77 @@ export const engineeringProjects = [
     "run": 51070649918,
     "demo": "/{lang}/engineering/demos/repo-review-agent/",
     "featured": false
-  }
+  },
+{
+  "slug": "nexus-commerce",
+  "name": "Nexus Commerce",
+  "category": "systems",
+  "stack": [
+    "Node.js 24",
+    "SQLite",
+    "JavaScript",
+    "REST"
+  ],
+  "flow": [
+    "Storefront",
+    "HTTP API",
+    "SQLite transaction"
+  ],
+  "problem": {
+    "en": "A storefront must validate prices and inventory server-side without duplicating orders.",
+    "es": "Una tienda debe validar precios e inventario en el servidor sin duplicar pedidos."
+  },
+  "decision": {
+    "en": "Integer cents, atomic stock reservation, normalized cart and idempotency keys bound to each order.",
+    "es": "Importes en centavos, reserva atómica de inventario, carrito normalizado y claves de idempotencia por orden."
+  },
+  "evidence": {
+    "en": "Integration and persistence tests plus Chromium checkout on a mobile viewport passed in CI.",
+    "es": "Pruebas de integración y persistencia, además de compra en Chromium móvil, aprobadas en CI."
+  },
+  "scope": {
+    "en": "Runnable loopback prototype with fictional inventory. No real payments, identity or production deployment.",
+    "es": "Prototipo ejecutable local con inventario ficticio. Sin pagos reales, identidad ni despliegue productivo."
+  },
+  "run": 51093803203,
+  "demo": null,
+  "featured": true
+},
+{
+  "slug": "forge-cms",
+  "name": "Forge CMS",
+  "category": "web",
+  "stack": [
+    "Node.js 24",
+    "SQLite",
+    "JavaScript",
+    "REST"
+  ],
+  "flow": [
+    "Editorial workspace",
+    "JSON API",
+    "Versioned content store"
+  ],
+  "problem": {
+    "en": "Editorial teams need revision history, consistent publishing and protection against stale edits.",
+    "es": "Los equipos editoriales necesitan historial de revisiones, publicación consistente y protección ante ediciones obsoletas."
+  },
+  "decision": {
+    "en": "Transactional content store, unique slugs, draft/published states, optimistic concurrency and append-only revision records.",
+    "es": "Almacén transaccional, slugs únicos, estados borrador/publicado, concurrencia optimista e historial de revisiones."
+  },
+  "evidence": {
+    "en": "HTTP lifecycle, persistence and stale-write tests plus Chromium editorial workflow passed in CI.",
+    "es": "Pruebas del ciclo HTTP, persistencia y escrituras obsoletas, más flujo editorial en Chromium, aprobadas en CI."
+  },
+  "scope": {
+    "en": "Loopback prototype with fictional content, no authentication, multi-tenancy or production deployment.",
+    "es": "Prototipo local con contenido ficticio, sin autenticación, múltiples inquilinos ni despliegue productivo."
+  },
+  "run": 51093815617,
+  "demo": null,
+  "featured": true
+}
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');

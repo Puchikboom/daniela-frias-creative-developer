@@ -19,21 +19,21 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),17);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),19);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),4);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),5);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.locator('[data-filter=concept]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),4);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),5);
   await page.locator('[data-filter=all]').click();
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),17);
+  assert.equal(await page.locator('[data-engineering-project]').count(),19);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),4);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),5);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),17);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),19);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -182,6 +182,10 @@ try{
   const auditDownload=page.waitForEvent('download');
   await page.locator('[data-ad-export]').click();
   assert.equal((await auditDownload).suggestedFilename(),'repo-review-agent-demo-report.json');
+  for(const slug of ['nexus-commerce','forge-cms']){
+   await page.goto(origin+'/'+lang+'/engineering/cases/'+slug+'/');
+   assert(await page.locator('a[href="https://github.com/Puchikboom/'+slug+'"]').count()>0);
+  }
   await page.close();
  }
 }finally{
