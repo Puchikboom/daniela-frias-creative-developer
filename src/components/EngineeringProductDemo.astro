@@ -7,7 +7,7 @@ const labels={draft:t('Draft','Borrador'),submitted:t('Pending','Pendiente'),app
 ---
 <section class:list={['product-demo',game?'game':'enterprise']} data-product-demo data-game={String(game)} data-lang={lang} data-labels={JSON.stringify(labels)}>
  <header class="product-header">
-  <div><p class="product-eyebrow">{game?'PERSONAL GAME LIBRARY':'PROCUREMENT WORKSPACE'}</p><h1>{game?'GameVault':'Enterprise Core'}<span>.</span></h1><p>{game?t('Track the games you own, play and finish.','Organiza los juegos que tienes, juegas y terminas.'):t('Manage purchase requests from draft to decision.','Gestiona solicitudes de compra: del borrador a la decisión.')}</p></div>
+  <div><p class="product-eyebrow">{game?t('PERSONAL GAME LIBRARY','BIBLIOTECA PERSONAL DE JUEGOS'):t('PROCUREMENT WORKSPACE','GESTIÓN DE COMPRAS')}</p><h1>{game?'GameVault':'Enterprise Core'}<span>.</span></h1><p>{game?t('Track the games you own, play and finish.','Organiza los juegos que tienes, juegas y terminas.'):t('Manage purchase requests from draft to decision.','Gestiona solicitudes de compra: del borrador a la decisión.')}</p></div>
   <button type="button" data-reset class="secondary">{t('Reset demo','Restablecer demo')}</button>
  </header>
  <p class="demo-note">{t('Interactive browser simulation with fictional data. Changes stay on this device; the GitHub backend is separate.','Simulación interactiva con datos ficticios. Los cambios se guardan en este dispositivo; el backend de GitHub es independiente.')}</p>
