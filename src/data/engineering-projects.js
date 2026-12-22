@@ -1,0 +1,583 @@
+export const engineeringProjects = [
+  {
+    "slug": "enterprise-core",
+    "name": "Enterprise Core",
+    "category": "systems",
+    "stack": [
+      "Angular",
+      "ASP.NET Core",
+      "PostgreSQL"
+    ],
+    "flow": [
+      "Angular workspace",
+      ".NET API",
+      "PostgreSQL transaction"
+    ],
+    "problem": {
+      "en": "A procurement workflow must reject competing decisions and record the accepted transition.",
+      "es": "Un flujo de compras debe rechazar decisiones simultáneas y registrar la transición aceptada."
+    },
+    "decision": {
+      "en": "Row locking, version checks and an audit event in a single database transaction.",
+      "es": "Bloqueo de fila, control de versión y evento de auditoría en una sola transacción."
+    },
+    "evidence": {
+      "en": "Angular build and real PostgreSQL HTTP integration, including concurrent approvals.",
+      "es": "Compilación Angular e integración HTTP con PostgreSQL, incluyendo aprobaciones simultáneas."
+    },
+    "scope": {
+      "en": "Local prototype; no identity, RBAC or production deployment.",
+      "es": "Prototipo local sin identidad, RBAC ni despliegue productivo."
+    },
+    "run": 51073735571,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "eventflow",
+    "name": "EventFlow",
+    "category": "systems",
+    "stack": [
+      "Python",
+      "RabbitMQ",
+      "SQLite"
+    ],
+    "flow": [
+      "Order + outbox",
+      "Confirmed delivery",
+      "Idempotent projection"
+    ],
+    "problem": {
+      "en": "Reliable delivery requires recovery without duplicating business effects.",
+      "es": "Una entrega fiable exige recuperarse sin duplicar efectos de negocio."
+    },
+    "decision": {
+      "en": "Atomic outbox, publisher confirmation, inbox deduplication and consumer acknowledgement.",
+      "es": "Outbox atómico, confirmación del broker, deduplicación inbox y acuse del consumidor."
+    },
+    "evidence": {
+      "en": "Rollback, retry, replay and live RabbitMQ integration tests passed.",
+      "es": "Pruebas de rollback, reintento, replay e integración RabbitMQ superadas."
+    },
+    "scope": {
+      "en": "Single-host lab; at-least-once delivery, not exactly-once transport.",
+      "es": "Laboratorio local; entrega al menos una vez, no transporte exactamente una vez."
+    },
+    "run": 51075384208,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "wp2astro-migration-engine",
+    "name": "WP2Astro Migration Engine",
+    "category": "web",
+    "stack": [
+      "Python",
+      "WordPress WXR",
+      "Astro"
+    ],
+    "flow": [
+      "WXR export",
+      "Content staging",
+      "Astro JSON + inventory"
+    ],
+    "problem": {
+      "en": "WordPress content needs a predictable migration path before rebuilding templates.",
+      "es": "El contenido WordPress necesita una ruta de migración predecible antes de reconstruir plantillas."
+    },
+    "decision": {
+      "en": "Published content filter, slug collision handling, HTML allowlist and media/redirect inventory.",
+      "es": "Filtro de contenido publicado, colisiones de slug, lista de HTML permitido e inventario de medios y redirecciones."
+    },
+    "evidence": {
+      "en": "Six tests plus a synthetic WXR export run passed.",
+      "es": "Seis pruebas y ejecución con una exportación WXR ficticia superadas."
+    },
+    "scope": {
+      "en": "Content staging only; no full theme, plugin or media migration. Astro route is integration source, not a tested site.",
+      "es": "Solo preparación de contenido; sin migración completa de temas, plugins o multimedia. Ruta Astro de integración, no sitio probado."
+    },
+    "run": 51072743232,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "querylab",
+    "name": "QueryLab",
+    "category": "data",
+    "stack": [
+      "PostgreSQL",
+      "SQL",
+      "Python"
+    ],
+    "flow": [
+      "200,000 synthetic orders",
+      "EXPLAIN ANALYZE",
+      "Indexed query + comparison"
+    ],
+    "problem": {
+      "en": "An index should be evaluated against equivalent results, not assumed to improve every workload.",
+      "es": "Un índice debe evaluarse con resultados equivalentes, no asumir que mejora cualquier carga."
+    },
+    "decision": {
+      "en": "Stable keyset pagination, partial covering index, real execution plans, warm-cache samples and window functions.",
+      "es": "Paginación keyset estable, índice parcial de cobertura, planes reales, muestras con caché caliente y funciones de ventana."
+    },
+    "evidence": {
+      "en": "PostgreSQL 16 CI created synthetic records, checked result equivalence and archived measured plans.",
+      "es": "CI PostgreSQL 16 generó datos ficticios, comprobó equivalencia y archivó planes medidos."
+    },
+    "scope": {
+      "en": "Synthetic benchmark, not a production performance claim or SLA.",
+      "es": "Benchmark ficticio, no afirmación de rendimiento productivo ni SLA."
+    },
+    "run": 51075294365,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "sentinel-qa",
+    "name": "Sentinel QA",
+    "category": "quality",
+    "stack": [
+      "Python",
+      "JUnit",
+      "CI/CD"
+    ],
+    "flow": [
+      "Static build",
+      "Rules + budgets",
+      "JSON / JUnit / HTML"
+    ],
+    "problem": {
+      "en": "A release needs a repeatable quality gate that can distinguish existing defects from regressions.",
+      "es": "Un lanzamiento necesita un control repetible que distinga defectos existentes de regresiones."
+    },
+    "decision": {
+      "en": "Offline HTML validation, file-size budgets, multiset baseline comparison and report generation.",
+      "es": "Validación HTML offline, presupuestos de tamaño, comparación de línea base e informes."
+    },
+    "evidence": {
+      "en": "Five tests and generation of an actual HTML report passed in CI.",
+      "es": "Cinco pruebas y generación de informe HTML real aprobadas en CI."
+    },
+    "scope": {
+      "en": "Static release gate; not a browser audit or measured Core Web Vitals.",
+      "es": "Control de lanzamiento estático; no auditoría de navegador ni Core Web Vitals medidos."
+    },
+    "run": 51072765294,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "a11y-inspector",
+    "name": "A11y Inspector",
+    "category": "quality",
+    "stack": [
+      "TypeScript",
+      "Playwright",
+      "axe"
+    ],
+    "flow": [
+      "Local build",
+      "Chromium / axe",
+      "Findings per viewport"
+    ],
+    "problem": {
+      "en": "Accessibility defects and mobile overflow should be visible before a release.",
+      "es": "Los defectos de accesibilidad y desbordamiento móvil deben detectarse antes de publicar."
+    },
+    "decision": {
+      "en": "Loopback server, desktop/mobile browser scans and structured rule-level findings.",
+      "es": "Servidor loopback, análisis de escritorio/móvil e informes por regla."
+    },
+    "evidence": {
+      "en": "Clean and deliberately broken fixtures, symlink boundary check and browser scans passed.",
+      "es": "Fixtures limpios y defectuosos, límite de enlaces simbólicos y análisis de navegador aprobados."
+    },
+    "scope": {
+      "en": "Automated checks only; manual accessibility review is still required.",
+      "es": "Solo comprobaciones automáticas; falta revisión manual de accesibilidad."
+    },
+    "run": 51075654589,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "gamevault",
+    "name": "GameVault",
+    "category": "systems",
+    "stack": [
+      "Python",
+      "SQLite",
+      "JavaScript"
+    ],
+    "flow": [
+      "Browser workspace",
+      "Loopback REST API",
+      "SQLite + versions"
+    ],
+    "problem": {
+      "en": "A multi-platform library needs persistent tracking without losing edits.",
+      "es": "Una biblioteca multiplataforma necesita seguimiento persistente sin perder ediciones."
+    },
+    "decision": {
+      "en": "Parameterized SQL, unique title-platform records and optimistic update/delete versions.",
+      "es": "SQL parametrizado, registros únicos por título/plataforma y versiones optimistas de edición/borrado."
+    },
+    "evidence": {
+      "en": "Four tests, including actual loopback HTTP, conflicts and origin restrictions.",
+      "es": "Cuatro pruebas, incluida integración HTTP, conflictos y restricciones de origen."
+    },
+    "scope": {
+      "en": "Single-user local prototype. No account, cloud sync, external metadata or browser E2E yet.",
+      "es": "Prototipo local de un usuario. Sin cuenta, nube, metadatos externos ni E2E de navegador."
+    },
+    "run": 51073238182,
+    "demo": null,
+    "featured": true
+  },
+  {
+    "slug": "pulse-studio",
+    "name": "Pulse Studio",
+    "category": "web",
+    "stack": [
+      "React",
+      "TypeScript",
+      "PHP",
+      "SQLite"
+    ],
+    "flow": [
+      "React dashboard",
+      "PHP REST API",
+      "SQLite"
+    ],
+    "problem": {
+      "en": "Manage and analyze project records through a responsive workspace.",
+      "es": "Gestionar y analizar registros de proyectos desde un espacio responsive."
+    },
+    "decision": {
+      "en": "Typed filtering, derived analytics, SQL persistence and browser-local public demo separated from the PHP API.",
+      "es": "Filtros tipados, analítica derivada, persistencia SQL y demo pública local separada de la API PHP."
+    },
+    "evidence": {
+      "en": "Build, PHP HTTP integration and browser/accessibility checks passed.",
+      "es": "Compilación, integración HTTP PHP y comprobaciones de navegador/accesibilidad aprobadas."
+    },
+    "scope": {
+      "en": "Public demo uses fictional browser-local data; writable backend remains local.",
+      "es": "Demo pública con datos ficticios en navegador; backend de escritura local."
+    },
+    "run": 50884970639,
+    "demo": "/pulse-studio/",
+    "featured": false
+  },
+  {
+    "slug": "forma-studio",
+    "name": "Forma Studio",
+    "category": "web",
+    "stack": [
+      "WordPress",
+      "PHP",
+      "REST"
+    ],
+    "flow": [
+      "Inquiry form",
+      "WordPress hooks",
+      "Admin-only REST"
+    ],
+    "problem": {
+      "en": "Accept a validated inquiry while restricting access to submitted records.",
+      "es": "Recibir consultas validadas restringiendo el acceso a los registros."
+    },
+    "decision": {
+      "en": "Nonce checks, private content, sanitization and administrator-only API.",
+      "es": "Nonces, contenido privado, sanitización y API exclusiva de administradores."
+    },
+    "evidence": {
+      "en": "Disposable WordPress/MySQL integration checks passed.",
+      "es": "Pruebas de integración WordPress/MySQL desechable superadas."
+    },
+    "scope": {
+      "en": "Plugin prototype; production security and privacy review pending.",
+      "es": "Prototipo de plugin; revisión de seguridad y privacidad productiva pendiente."
+    },
+    "run": 50884923160,
+    "demo": null,
+    "featured": false
+  },
+  {
+    "slug": "operations-hub",
+    "name": "Operations Hub",
+    "category": "systems",
+    "stack": [
+      "Angular",
+      "ASP.NET Core",
+      "xUnit"
+    ],
+    "flow": [
+      "Angular UI",
+      ".NET minimal API",
+      "In-memory records"
+    ],
+    "problem": {
+      "en": "Model work-order creation and valid status transitions.",
+      "es": "Modelar creación de órdenes y transiciones de estado válidas."
+    },
+    "decision": {
+      "en": "Reactive forms, domain validation and local API boundaries.",
+      "es": "Formularios reactivos, validación de dominio y límites de API local."
+    },
+    "evidence": {
+      "en": "Angular build and xUnit domain tests passed.",
+      "es": "Compilación Angular y pruebas xUnit de dominio superadas."
+    },
+    "scope": {
+      "en": "In-memory synthetic records, no database or identity.",
+      "es": "Registros ficticios en memoria, sin base de datos ni identidad."
+    },
+    "run": 50884968539,
+    "demo": null,
+    "featured": false
+  },
+  {
+    "slug": "react-api-studio",
+    "name": "React API Studio",
+    "category": "web",
+    "stack": [
+      "React 19",
+      "TypeScript",
+      "Playwright"
+    ],
+    "flow": [
+      "React state",
+      "Same-origin fetch",
+      "Static JSON"
+    ],
+    "problem": {
+      "en": "A network-driven interface must handle cancellation, error and retry states.",
+      "es": "Una interfaz de red debe manejar cancelación, errores y reintentos."
+    },
+    "decision": {
+      "en": "Typed async state, AbortController, stale response protection and derived filters.",
+      "es": "Estado asíncrono tipado, AbortController, protección frente a respuestas tardías y filtros derivados."
+    },
+    "evidence": {
+      "en": "Standalone build, desktop/mobile browser and automated accessibility checks passed.",
+      "es": "Compilación independiente y pruebas de navegador y accesibilidad superadas."
+    },
+    "scope": {
+      "en": "Real JSON fetch; latency/error scenarios are simulated, not a live backend.",
+      "es": "Fetch JSON real; latencia y errores simulados, no backend en vivo."
+    },
+    "run": 51071530705,
+    "demo": "/react-api-studio/?lang={lang}",
+    "featured": false
+  },
+  {
+    "slug": "threadlab-configurator",
+    "name": "ThreadLab Configurator",
+    "category": "web",
+    "stack": [
+      "Astro",
+      "JavaScript",
+      "SVG"
+    ],
+    "flow": [
+      "Product controls",
+      "Configuration model",
+      "SVG preview + export"
+    ],
+    "problem": {
+      "en": "Make garment options visible and shareable without a complex 3D pipeline.",
+      "es": "Visualizar y compartir opciones de prendas sin un proceso 3D complejo."
+    },
+    "decision": {
+      "en": "Bilingual controls, normalized configuration, vector preview and shareable state.",
+      "es": "Controles bilingües, configuración normalizada, vista vectorial y estado compartible."
+    },
+    "evidence": {
+      "en": "Model tests and standalone Astro build passed.",
+      "es": "Pruebas de modelo y compilación Astro independiente superadas."
+    },
+    "scope": {
+      "en": "Original SVG prototype, not a 3D manufacturing tool.",
+      "es": "Prototipo SVG original, no herramienta de fabricación 3D."
+    },
+    "run": 51071627511,
+    "demo": "/{lang}/threadlab/",
+    "featured": false
+  },
+  {
+    "slug": "data-analysis-lab",
+    "name": "Data Analysis Lab",
+    "category": "data",
+    "stack": [
+      "JavaScript",
+      "Data model",
+      "Visualization"
+    ],
+    "flow": [
+      "Synthetic records",
+      "Pure selectors",
+      "Interactive metrics"
+    ],
+    "problem": {
+      "en": "Explore a small dataset with consistent filters and derived measures.",
+      "es": "Explorar un conjunto pequeño de datos con filtros y medidas consistentes."
+    },
+    "decision": {
+      "en": "Pure data functions and filtered indicators kept separate from rendering.",
+      "es": "Funciones de datos puras e indicadores filtrados separados del renderizado."
+    },
+    "evidence": {
+      "en": "Deterministic data model tests passed.",
+      "es": "Pruebas deterministas del modelo de datos superadas."
+    },
+    "scope": {
+      "en": "Synthetic dataset, not a data warehouse or live analytics service.",
+      "es": "Datos ficticios, no data warehouse ni servicio analítico en vivo."
+    },
+    "run": 51071710641,
+    "demo": null,
+    "featured": false
+  },
+  {
+    "slug": "typed-api-contract-checker",
+    "name": "Typed API Contract Checker",
+    "category": "quality",
+    "stack": [
+      "TypeScript",
+      "Node.js",
+      "REST"
+    ],
+    "flow": [
+      "Contract definitions",
+      "GET checks",
+      "Structured results"
+    ],
+    "problem": {
+      "en": "Detect status and required-key mismatches before integration.",
+      "es": "Detectar diferencias de estado y claves requeridas antes de integrar."
+    },
+    "decision": {
+      "en": "Runtime contract validation, same-origin constraint, timeout and injectable fetch.",
+      "es": "Validación de contratos en tiempo de ejecución, mismo origen, timeout y fetch inyectable."
+    },
+    "evidence": {
+      "en": "Native Node tests for parsing, status, shape and cross-origin rejection passed.",
+      "es": "Pruebas Node de parseo, estado, forma y rechazo de otro origen superadas."
+    },
+    "scope": {
+      "en": "Smoke testing; not full OpenAPI schema validation.",
+      "es": "Pruebas smoke; no validación completa de esquemas OpenAPI."
+    },
+    "run": null,
+    "demo": null,
+    "featured": false
+  },
+  {
+    "slug": "wordpress-security-auditor",
+    "name": "WordPress Security Auditor",
+    "category": "quality",
+    "stack": [
+      "Node.js",
+      "WordPress",
+      "HTTP"
+    ],
+    "flow": [
+      "Canonical URL",
+      "Passive observations",
+      "JSON report"
+    ],
+    "problem": {
+      "en": "Identify basic deployment observations without active exploitation.",
+      "es": "Identificar observaciones básicas de un despliegue sin explotación activa."
+    },
+    "decision": {
+      "en": "Passive header and endpoint checks with timeouts, no redirects and explicit unknown results.",
+      "es": "Comprobaciones pasivas de cabeceras y endpoints con límites, sin redirecciones y resultados desconocidos."
+    },
+    "evidence": {
+      "en": "Four offline regression tests passed.",
+      "es": "Cuatro pruebas offline de regresión superadas."
+    },
+    "scope": {
+      "en": "Observations only, not proof of vulnerabilities or penetration testing.",
+      "es": "Solo observaciones, no prueba de vulnerabilidades ni pentesting."
+    },
+    "run": 51070657332,
+    "demo": null,
+    "featured": false
+  },
+  {
+    "slug": "website-qa-auditor",
+    "name": "Website QA Auditor",
+    "category": "quality",
+    "stack": [
+      "Python",
+      "HTML",
+      "CI/CD"
+    ],
+    "flow": [
+      "Static pages",
+      "Link + metadata checks",
+      "JSON findings"
+    ],
+    "problem": {
+      "en": "Catch broken routes, fragments and missing metadata in static builds.",
+      "es": "Detectar rutas, fragmentos y metadatos ausentes en compilaciones estáticas."
+    },
+    "decision": {
+      "en": "Offline HTML parsing, normalized link resolution and site-boundary checks.",
+      "es": "Parseo HTML offline, resolución de enlaces y límites del sitio."
+    },
+    "evidence": {
+      "en": "Five tests covering basic defects, encoded fragments and escaping symlinks passed.",
+      "es": "Cinco pruebas de defectos, fragmentos codificados y enlaces simbólicos superadas."
+    },
+    "scope": {
+      "en": "No rendering or external URL crawling; not a full accessibility audit.",
+      "es": "Sin renderizado ni rastreo externo; no auditoría completa de accesibilidad."
+    },
+    "run": 51070654459,
+    "demo": null,
+    "featured": false
+  },
+  {
+    "slug": "repo-review-agent",
+    "name": "Repo Review Agent",
+    "category": "quality",
+    "stack": [
+      "Python",
+      "Static checks",
+      "Human review"
+    ],
+    "flow": [
+      "Local source",
+      "Bounded heuristics",
+      "Redacted findings"
+    ],
+    "problem": {
+      "en": "Review likely debug hooks and secret-like values without modifying source.",
+      "es": "Revisar posibles trazas y valores parecidos a secretos sin modificar código."
+    },
+    "decision": {
+      "en": "Read-only scanning, file and size limits, redaction and human review.",
+      "es": "Escaneo de solo lectura, límites de archivos y tamaño, redacción y revisión humana."
+    },
+    "evidence": {
+      "en": "Six tests for redaction, environment files and file boundaries passed.",
+      "es": "Seis pruebas de redacción, archivos de entorno y límites superadas."
+    },
+    "scope": {
+      "en": "Deterministic prototype; no LLM execution, autonomous agent or full security audit.",
+      "es": "Prototipo determinista; sin ejecución LLM, agente autónomo ni auditoría completa."
+    },
+    "run": 51070649918,
+    "demo": null,
+    "featured": false
+  }
+];
+export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
+export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
