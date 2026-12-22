@@ -206,6 +206,18 @@ try{
    await page.goto(origin+'/'+lang+'/engineering/cases/'+slug+'/');
    assert(await page.locator('a[href="https://github.com/Puchikboom/'+slug+'"]').count()>0);
   }
+  await page.goto(origin+'/'+lang+'/work/fieldnote/');
+  await page.locator('[data-f-reset]').click();
+  await page.locator('input[name=access][value=issue]').check();
+  for(const id of ['lighting','signage','workspace'])await page.locator('input[name='+id+'][value=pass]').check();
+  assert(await page.locator('[data-f-submit]').isDisabled());
+  await page.locator('[data-f-note=access]').fill('Synthetic note');
+  assert.equal(await page.locator('[data-f-count]').textContent(),'4 / 4');
+  await page.reload();
+  assert.equal(await page.locator('[data-f-count]').textContent(),'4 / 4');
+  await page.locator('[data-f-submit]').click();
+  assert(await page.locator('[data-f-export]').isVisible());
+  assert(await page.locator('[data-fieldnote]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.close();
  }
 }finally{
