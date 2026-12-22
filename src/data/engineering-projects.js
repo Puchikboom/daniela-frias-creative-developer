@@ -473,7 +473,7 @@ export const engineeringProjects = [
       "es": "Pruebas smoke; no validación completa de esquemas OpenAPI."
     },
     "run": null,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/typed-api-contract-checker/",
     "featured": false
   },
   {
@@ -507,7 +507,7 @@ export const engineeringProjects = [
       "es": "Solo observaciones, no prueba de vulnerabilidades ni pentesting."
     },
     "run": 51070657332,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/wordpress-security-auditor/",
     "featured": false
   },
   {
@@ -541,7 +541,7 @@ export const engineeringProjects = [
       "es": "Sin renderizado ni rastreo externo; no auditoría completa de accesibilidad."
     },
     "run": 51070654459,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/website-qa-auditor/",
     "featured": false
   },
   {
@@ -575,12 +575,13 @@ export const engineeringProjects = [
       "es": "Prototipo determinista; sin ejecución LLM, agente autónomo ni auditoría completa."
     },
     "run": 51070649918,
-    "demo": null,
+    "demo": "/{lang}/engineering/demos/repo-review-agent/",
     "featured": false
   }
 ];
 export const repositoryUrl = p => 'https://github.com/Puchikboom/'+p.slug;
 export const evidenceUrl = p => repositoryUrl(p)+'/actions'+(p.run?'/runs/'+p.run:'');
+
 
 
 

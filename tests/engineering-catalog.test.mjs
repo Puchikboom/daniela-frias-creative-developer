@@ -77,3 +77,26 @@ test('analytics filters preserve monthly aggregate and exact totals',()=>{
  assert.equal(all.records,54);assert.equal(a.records,6);assert.equal(a.monthly.reduce((s,r)=>s+r.revenue,0),a.revenue);
  assert.equal(a.average,a.revenue/a.orders);assert.equal(analyze(rows,{region:'unknown'}).average,0);
 });
+
+import {wpFixture as securityFixture,auditWordPress,apiFixture,auditContract,webFixture,auditWebsite,repoFixture,auditRepo,summarizeAudit} from '../src/data/engineering-audit-demos.mjs';
+test('WordPress passive observations distinguish absence from no response',()=>{
+ assert.equal(summarizeAudit(auditWordPress(securityFixture('clean'))).review,0);
+ assert.equal(summarizeAudit(auditWordPress(securityFixture('issues'))).review,2);
+ assert.equal(summarizeAudit(auditWordPress(securityFixture('unknown'))).unknown,5);
+});
+test('API contract detects status, invalid JSON and field type discrepancies',()=>{
+ const clean=apiFixture('clean');assert.equal(summarizeAudit(auditContract(clean.status,clean.body)).pass,5);
+ const bad=apiFixture('issues');assert.equal(summarizeAudit(auditContract(bad.status,bad.body)).review,4);
+ assert.equal(summarizeAudit(auditContract(200,'invalid')).unknown,3);
+ assert.equal(summarizeAudit(auditContract(200,'null')).review,3);
+});
+test('website QA distinguishes missing metadata, routes and fragments',()=>{
+ assert.equal(summarizeAudit(auditWebsite(webFixture('clean'))).review,0);
+ const issues=auditWebsite(webFixture('issues')).filter(r=>r.state==='review');
+ assert.equal(issues.length,4);assert(issues.some(r=>r.evidence.includes('#team')));
+});
+test('repo inspection redacts synthetic secret-like strings and skips unavailable files',()=>{
+ const issues=auditRepo(repoFixture('issues'));assert.equal(summarizeAudit(issues).review,2);
+ assert(JSON.stringify(issues).includes('[REDACTED]'));assert(!JSON.stringify(issues).includes('DEMO_ONLY_NOT_A_REAL_SECRET'));
+ assert.equal(summarizeAudit(auditRepo(repoFixture('unknown'))).unknown,1);
+});

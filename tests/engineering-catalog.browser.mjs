@@ -158,12 +158,37 @@ try{
   assert.equal(await page.locator('[data-i-metric=records]').textContent(),'6');
   assert.equal(await page.locator('[data-i-chart] .chart-row').count(),6);
   assert(await page.locator('[data-insights]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  for(const slug of ['wordpress-security-auditor','typed-api-contract-checker','website-qa-auditor','repo-review-agent']){
+   await page.goto(origin+'/'+lang+'/engineering/demos/'+slug+'/');
+   await page.locator('[data-ad-results] .result').first().waitFor();
+   assert.equal(await page.locator('[data-ad-metric=review]').textContent(),'0');
+   await page.locator('[data-ad-scenario=issues]').click();
+   assert(Number(await page.locator('[data-ad-metric=review]').textContent())>0);
+   await page.locator('[data-ad-filter]').selectOption('review');
+   assert.equal(await page.locator('[data-ad-results] [data-ad-state=pass]').count(),0);
+   if(slug==='repo-review-agent')assert(!(await page.locator('[data-audit-demo]').textContent()).includes('DEMO_ONLY_NOT_A_REAL_SECRET'));
+   if(slug==='typed-api-contract-checker'){
+    await page.locator('[data-ad-status]').fill('200');
+    await page.locator('[data-ad-body]').fill('{"id":1,"name":"Test","active":true}');
+    await page.locator('[data-ad-run]').click();
+    assert.equal(await page.locator('[data-ad-metric=review]').textContent(),'0');
+   }
+   await page.locator('[data-ad-scenario=unknown]').click();
+   if(slug!=='website-qa-auditor')assert(Number(await page.locator('[data-ad-metric=unknown]').textContent())>0);
+   await page.locator('[data-ad-reset]').click();
+   assert.equal(await page.locator('[data-ad-metric=review]').textContent(),'0');
+   assert(await page.locator('[data-audit-demo]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
+  const auditDownload=page.waitForEvent('download');
+  await page.locator('[data-ad-export]').click();
+  assert.equal((await auditDownload).suggestedFilename(),'repo-review-agent-demo-report.json');
   await page.close();
  }
 }finally{
  await browser?.close();
  if(server.pid){try{process.kill(-server.pid,'SIGTERM');}catch{}}
 }
+
 
 
 
