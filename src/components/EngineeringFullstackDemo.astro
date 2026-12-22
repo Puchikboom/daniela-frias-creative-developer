@@ -1,0 +1,59 @@
+---
+const {lang,kind}=Astro.props;
+const es=lang==='es',t=(en,sp)=>es?sp:en;
+const commerce=kind==='nexus-commerce';
+---
+<section class="lab" data-fullstack-lab data-kind={kind} data-lang={lang}>
+<header><div><h1>{commerce?'Nexus Commerce':'Forge CMS'}</h1><p>{commerce?t('Inventory and checkout workspace','Espacio de inventario y pedidos'):t('Editorial workspace','Espacio editorial')}</p></div><button type="button" data-lab="reset">{t('Reset','Restablecer')}</button></header>
+<p class="notice">{t('Interactive browser simulation with fictional data. No live server, payment or personal data. The repository contains the separate runnable SQLite backend.','Simulación interactiva con datos ficticios. Sin servidor activo, pagos ni datos personales. El repositorio contiene el backend SQLite ejecutable por separado.')}</p>
+<div class="workspace">
+<div class="panel">
+{commerce?<><h2>{t('Desk Stand','Soporte de escritorio')}</h2><p class="price">$49.00</p><label>{t('Quantity','Cantidad')}<input data-quantity type="number" min="1" max="99" step="1" value="1"/></label><div class="actions"><button type="button" data-lab="checkout">{t('Place demo order','Crear pedido de demo')}</button><button type="button" data-lab="retry">{t('Retry last request','Reintentar última solicitud')}</button><button type="button" data-lab="conflict">{t('Reuse key with changed cart','Reutilizar clave con otro carrito')}</button></div></>:<><h2>{t('Edit article','Editar artículo')}</h2><label>{t('Title','Título')}<input data-title maxlength="100" required/></label><label>{t('Body','Contenido')}<textarea data-body rows="5" maxlength="10000"></textarea></label><div class="actions"><button type="button" data-lab="save">{t('Save draft','Guardar borrador')}</button><button type="button" data-lab="publish">{t('Publish','Publicar')}</button><button type="button" data-lab="stale">{t('Simulate stale edit','Simular edición obsoleta')}</button></div></>}
+<p data-lab-message role="status" aria-live="polite"></p>
+</div>
+<div class="panel">
+<h2>{commerce?t('Inventory & orders','Inventario y pedidos'):t('Publishing state','Estado de publicación')}</h2>
+<div class="metrics">{(commerce?[t('Stock','Inventario'),t('Orders','Pedidos'),t('Total in USD','Total en USD')]:[t('Version','Versión'),t('Revisions','Revisiones'),t('Public entries','Entradas públicas')]).map((label,i)=><div><span>{label}</span><strong data-lab-metric={i}>—</strong></div>)}</div>
+<h3>{commerce?t('Order log','Registro de pedidos'):t('Revision history','Historial de revisiones')}</h3><ol data-lab-log></ol>
+{!commerce&&<><h3>{t('Published preview','Vista publicada')}</h3><p data-public-preview></p></>}
+</div>
+</div>
+</section>
+<script>
+import {commerceSeed,reserve,editorialSeed,editorialStep} from '../data/engineering-fullstack-demos.mjs';
+const root=document.querySelector<HTMLElement>('[data-fullstack-lab]');
+if(root){
+ const commerce=root.dataset.kind==='nexus-commerce',es=root.dataset.lang==='es',t=(en:string,sp:string)=>es?sp:en;
+ const $=(s:string)=>root.querySelector<HTMLElement>(s)!;
+ let cart=commerceSeed(),editorial=editorialSeed(),last:{quantity:number,key:string}|null=null;
+ const render=()=>{
+ const values=commerce?[cart.stock,cart.orders.length,(cart.total/100).toFixed(2)]:[editorial.entry.version,editorial.revisions.length,Number(editorial.entry.status==='published')];
+ values.forEach((v,i)=>$('[data-lab-metric="'+i+'"]').textContent=String(v));
+ const records=commerce?cart.orders.map(o=>o.key+' · '+o.quantity+' × $49.00'):editorial.revisions.map(v=>'v'+v.version+' · '+(v.status==='published'?t('Published','Publicado'):t('Draft','Borrador'))+' · '+v.title);
+ const list=$('[data-lab-log]');list.replaceChildren(...records.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
+ if(!commerce)$('[data-public-preview]').textContent=editorial.entry.status==='published'?editorial.entry.title+' — '+editorial.entry.body:t('No published article.','No hay artículo publicado.');
+ };
+ const fields=()=>{if(!commerce){($('[data-title]') as HTMLInputElement).value=editorial.entry.title;($('[data-body]') as HTMLTextAreaElement).value=editorial.entry.body;}};
+ root.querySelectorAll<HTMLButtonElement>('[data-lab]').forEach(button=>button.addEventListener('click',()=>{
+ const action=button.dataset.lab;let message='';
+ try{
+ if(action==='reset'){cart=commerceSeed();editorial=editorialSeed();last=null;fields();if(commerce)($('[data-quantity]') as HTMLInputElement).value='1';}
+ else if(commerce){
+  if(action==='checkout'){const quantity=Number(($('[data-quantity]') as HTMLInputElement).value),key='order-'+(cart.orders.length+1);const result=reserve(cart,quantity,key);cart=result.state;last={quantity,key};message=t('Order committed.','Pedido confirmado.');}
+  else if(last){const result=reserve(cart,action==='conflict'?last.quantity+1:last.quantity,last.key);cart=result.state;message=t('Replay: no duplicate order.','Reintento: sin pedido duplicado.');}
+  else message=t('Place an order first.','Crea un pedido primero.');
+ }else{
+  if(action==='stale')editorial=editorialStep(editorial,'save',editorial.entry.version-1,{title:'Stale',body:'Stale'});
+  else if(action==='save')editorial=editorialStep(editorial,'save',editorial.entry.version,{title:($('[data-title]') as HTMLInputElement).value,body:($('[data-body]') as HTMLTextAreaElement).value});
+  else if(action==='publish')editorial=editorialStep(editorial,'publish',editorial.entry.version);
+  message=t('Revision committed.','Revisión guardada.');fields();
+ }
+ }catch(error){const code=(error as Error).message;message=code==='stock'?t('409: insufficient stock.','409: inventario insuficiente.'):code==='conflict'||code==='key-conflict'?t('409: conflict; data unchanged.','409: conflicto; datos intactos.'):t('Invalid operation.','Operación no válida.');}
+ $('[data-lab-message]').textContent=message;render();
+ }));
+ fields();render();
+}
+</script>
+<style>
+.lab{color:#201a21;background:#f7f5ef;border:1px solid #201a21;padding:clamp(16px,4vw,44px);font-family:inherit;min-width:0}.lab header{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}.lab h1{font-size:clamp(34px,6vw,78px);letter-spacing:-.06em;margin:0;line-height:1.05;overflow-wrap:anywhere}.lab h2{font-size:23px;margin:0 0 15px}.notice{border-left:3px solid #95365e;padding:12px;background:#eeeae2;margin:18px 0}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.panel{border:1px solid #201a21;padding:20px;min-width:0;background:#fff}.price{font-size:32px;font-weight:800}.lab label{display:grid;gap:6px;margin:12px 0;font-weight:700}.lab input,.lab textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #201a21;background:#fff;color:#201a21;padding:10px;font:inherit}.actions{display:flex;flex-wrap:wrap;gap:7px}.lab button{font:inherit;font-weight:700;color:#fff;background:#201a21;border:1px solid #201a21;padding:10px 13px;cursor:pointer;text-align:left}.lab button:focus-visible{outline:3px solid #95365e;outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 24px}.metrics div{background:#d6e59b;border:1px solid #201a21;padding:8px;overflow-wrap:anywhere}.metrics span{display:block;font-size:12px}.metrics strong{font-size:clamp(19px,3vw,28px)}.lab ol{padding-left:22px;overflow-wrap:anywhere}.lab li{margin:8px 0}.lab [data-lab-message]{min-height:44px;font-weight:700;color:#95365e}.lab [data-public-preview]{overflow-wrap:anywhere;white-space:pre-wrap}@media(max-width:760px){.workspace{grid-template-columns:1fr}.panel{padding:14px}.lab{padding:12px}}
+</style>

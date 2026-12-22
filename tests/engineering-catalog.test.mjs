@@ -100,3 +100,16 @@ test('repo inspection redacts synthetic secret-like strings and skips unavailabl
  assert(JSON.stringify(issues).includes('[REDACTED]'));assert(!JSON.stringify(issues).includes('DEMO_ONLY_NOT_A_REAL_SECRET'));
  assert.equal(summarizeAudit(auditRepo(repoFixture('unknown'))).unknown,1);
 });
+
+import {commerceSeed,reserve,editorialSeed,editorialStep} from '../src/data/engineering-fullstack-demos.mjs';
+test('checkout is atomic and retry is idempotent',()=>{
+ let s=commerceSeed();s=reserve(s,2,'order-1').state;assert.equal(s.stock,1);assert.equal(s.total,9800);
+ assert.equal(reserve(s,2,'order-1').state,s);assert.throws(()=>reserve(s,1,'order-1'),/key-conflict/);
+ assert.throws(()=>reserve(s,2,'order-2'),/stock/);assert.equal(s.orders.length,1);
+});
+test('editorial publish and stale edits preserve revision history',()=>{
+ let s=editorialSeed();s=editorialStep(s,'publish',1);assert.equal(s.entry.status,'published');
+ assert.throws(()=>editorialStep(s,'save',1,{title:'bad',body:'bad'}),/conflict/);
+ s=editorialStep(s,'save',2,{title:'Updated',body:'Text'});assert.equal(s.entry.status,'draft');assert.equal(s.revisions.length,3);
+ assert.equal(s.revisions[1].status,'published');assert.equal(s.entry.version,3);
+});

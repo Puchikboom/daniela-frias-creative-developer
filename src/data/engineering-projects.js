@@ -610,7 +610,7 @@ export const engineeringProjects = [
     "es": "Prototipo ejecutable local con inventario ficticio. Sin pagos reales, identidad ni despliegue productivo."
   },
   "run": 51093803203,
-  "demo": null,
+  "demo": "/{lang}/engineering/demos/nexus-commerce/",
   "featured": true
 },
 {
@@ -645,7 +645,7 @@ export const engineeringProjects = [
     "es": "Prototipo local con contenido ficticio, sin autenticación, múltiples inquilinos ni despliegue productivo."
   },
   "run": 51093815617,
-  "demo": null,
+  "demo": "/{lang}/engineering/demos/forge-cms/",
   "featured": true
 }
 ];

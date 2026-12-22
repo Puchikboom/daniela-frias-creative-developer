@@ -1,4 +1,5 @@
 ---
+import EngineeringFullstackDemo from '../components/EngineeringFullstackDemo.astro';
 import EngineeringObservabilityDemo from '../components/EngineeringObservabilityDemo.astro';
 import EngineeringQualityDemo from '../components/EngineeringQualityDemo.astro';
 import EngineeringInsightsDemo from '../components/EngineeringInsightsDemo.astro';
@@ -12,7 +13,7 @@ const es=lang==='es';
 <Layout lang={lang} page="work" title={project.name+' — Interactive demo — Daniela Frías'} description={project.problem[lang]}>
  <article class="demo-page">
   <nav aria-label={es?'Navegación de la demo':'Demo navigation'}><a href={`/${lang}/engineering/cases/${project.slug}/`}>← {es?'Caso técnico':'Technical case'}</a><a href={repositoryUrl(project)} target="_blank" rel="noopener noreferrer">{es?'Repositorio':'Repository'} ↗</a></nav>
-  {['wordpress-security-auditor', 'typed-api-contract-checker', 'website-qa-auditor', 'repo-review-agent'].includes(project.slug)?<EngineeringAuditDemo lang={lang} kind={project.slug}/>:['operations-hub','a11y-inspector','data-analysis-lab'].includes(project.slug)?<EngineeringInsightsDemo lang={lang} kind={project.slug}/>:['sentinel-qa','wp2astro-migration-engine'].includes(project.slug)?<EngineeringQualityDemo lang={lang} qa={project.slug==='sentinel-qa'}/>:['eventflow','querylab'].includes(project.slug)?<EngineeringObservabilityDemo lang={lang} flow={project.slug==='eventflow'}/>:<EngineeringProductDemo lang={lang} game={project.slug==='gamevault'}/>}
+  {['nexus-commerce','forge-cms'].includes(project.slug)?<EngineeringFullstackDemo lang={lang} kind={project.slug}/>:['wordpress-security-auditor', 'typed-api-contract-checker', 'website-qa-auditor', 'repo-review-agent'].includes(project.slug)?<EngineeringAuditDemo lang={lang} kind={project.slug}/>:['operations-hub','a11y-inspector','data-analysis-lab'].includes(project.slug)?<EngineeringInsightsDemo lang={lang} kind={project.slug}/>:['sentinel-qa','wp2astro-migration-engine'].includes(project.slug)?<EngineeringQualityDemo lang={lang} qa={project.slug==='sentinel-qa'}/>:['eventflow','querylab'].includes(project.slug)?<EngineeringObservabilityDemo lang={lang} flow={project.slug==='eventflow'}/>:<EngineeringProductDemo lang={lang} game={project.slug==='gamevault'}/>}
  </article>
 </Layout>
 <style>
