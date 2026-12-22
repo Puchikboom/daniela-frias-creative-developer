@@ -24,7 +24,7 @@ const categories=[
    <div class="catalog-meta"><span>{categories.find(c=>c[0]===p.category)?.[1]}</span><span class="ci-mark"><span aria-hidden="true">✓</span> {es?'CI verificado':'CI verified'}</span></div>
    <h3><a href={`/${lang}/engineering/cases/${p.slug}/`}>{p.name}</a></h3>
    <p>{p.problem[lang]}</p>
-   <div class="catalog-flow" aria-label={es?'Resumen de arquitectura':'Architecture overview'}>{p.flow.map((step,i)=><><span>{step}</span>{i<p.flow.length-1&&<b aria-hidden="true">→</b>}</>)}</div>
+   <div class="catalog-flow" aria-label={es?'Resumen de arquitectura':'Architecture overview'}>{p.flow.map((step,i)=><><span>{step}</span>{i !== p.flow.length - 1 && <b aria-hidden="true">→</b>}</>)}</div>
    <ul class="catalog-stack" aria-label={es?'Tecnologías':'Technologies'}>{p.stack.map(tool=><li>{tool}</li>)}</ul>
    <div class="catalog-links"><a href={`/${lang}/engineering/cases/${p.slug}/`}>{es?'Ver caso técnico':'Read technical case'} ↗</a><a href={evidenceUrl(p)} target="_blank" rel="noopener noreferrer">CI ↗</a><a href={repositoryUrl(p)} target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
  </article>)}
