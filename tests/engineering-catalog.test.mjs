@@ -12,3 +12,22 @@ test('stale decision cannot change accepted transition',()=>{
 test('duplicate delivery changes projection once',()=>{
  let p=initialOutbox();for(const action of ['order','relay','duplicate','consume','consume'])p=outboxStep(p,action);assert.deepEqual(p,{orders:1,pending:0,published:1,queue:0,inbox:1,projection:1});
 });
+
+import {enterpriseSeed,gameSeed,createRequest,transition,saveGame,deleteGame,metrics,validState} from '../src/data/engineering-demo-models.mjs';
+test('procurement workflow and optimistic locking',()=>{
+ let s=enterpriseSeed();s=createRequest(s,{title:'Test purchase',team:'QA',amount:500});
+ const id=s.next-1;s=transition(s,id,'submitted',1);s=transition(s,id,'approved',2);
+ assert.throws(()=>transition(s,id,'rejected',2),/conflict/);
+ assert.throws(()=>transition(s,id,'rejected',3),/transition/);
+ assert.equal(s.events.filter(e=>e.id===id).length,3);
+ assert.deepEqual(metrics(s,false),[4,1,2300]);assert(validState(s,false));
+ assert.throws(()=>createRequest(s,{title:'bad',team:'QA',amount:-1}),/invalid/);
+});
+test('game collection lifecycle, duplicate guard and metrics',()=>{
+ let s=gameSeed();s=saveGame(s,{title:'Test game',platform:'PC',status:'backlog',hours:0});
+ const id=s.next-1;assert.throws(()=>saveGame(s,{title:'test game',platform:'PC',status:'playing',hours:2}),/duplicate/);
+ s=saveGame(s,{title:'Test game',platform:'PC',status:'completed',hours:10},id);
+ assert.deepEqual(metrics(s,true),[5,2,46]);assert(validState(s,true));
+ assert(!validState({...s,next:1},true));s=deleteGame(s,id);assert.equal(s.items.length,4);
+ assert.throws(()=>saveGame(s,{title:'Test',platform:'PC',status:'playing',hours:-2}),/invalid/);
+});
