@@ -1,0 +1,50 @@
+---
+import {engineeringProjects, repositoryUrl, evidenceUrl} from '../data/engineering-projects.js';
+const {lang='en'}=Astro.props;
+const es=lang==='es';
+const categories=[
+ ['all',es?'Todos':'All'],
+ ['systems',es?'Sistemas / backend':'Systems / backend'],
+ ['web',es?'Web / interfaces':'Web / interfaces'],
+ ['data',es?'Datos / SQL':'Data / SQL'],
+ ['quality',es?'QA / seguridad':'QA / security']
+];
+---
+<section class="catalog" id="engineering-catalog" aria-labelledby="catalog-title">
+ <header class="catalog-head">
+  <div><p class="catalog-kicker">{es?'PORTAFOLIO TÉCNICO':'ENGINEERING PORTFOLIO'}</p><h2 id="catalog-title">{es?'Del problema':'From problem'}<br/><em>{es?'a la solución.':'to solution.'}</em></h2></div>
+  <div class="catalog-intro"><strong>{engineeringProjects.length}</strong><p>{es?'repositorios independientes, con código público y verificaciones automatizadas. Cada caso explica la arquitectura, las pruebas y sus límites.':'independent repositories with public code and automated verification. Each case documents architecture, testing and boundaries.'}</p></div>
+ </header>
+ <div class="catalog-filters" aria-label={es?'Filtrar por especialidad':'Filter by specialty'}>
+  {categories.map(([key,label])=><button type="button" data-category-filter={key} aria-pressed={key==='all'}>{label} <span>{key==='all'?engineeringProjects.length:engineeringProjects.filter(p=>p.category===key).length}</span></button>)}
+ </div>
+ <p id="catalog-count" role="status" class="catalog-count" data-all={engineeringProjects.length} data-label={es?'proyectos visibles':'projects visible'}>{engineeringProjects.length} {es?'proyectos visibles':'projects visible'}</p>
+ <div class="catalog-grid">
+ {engineeringProjects.map(p=><article data-engineering-project data-category={p.category} class:list={['catalog-card',{'catalog-featured':p.featured}]}>
+   <div class="catalog-meta"><span>{categories.find(c=>c[0]===p.category)?.[1]}</span><span class="ci-mark"><span aria-hidden="true">✓</span> {es?'CI verificado':'CI verified'}</span></div>
+   <h3><a href={`/${lang}/engineering/cases/${p.slug}/`}>{p.name}</a></h3>
+   <p>{p.problem[lang]}</p>
+   <div class="catalog-flow" aria-label={es?'Resumen de arquitectura':'Architecture overview'}>{p.flow.map((step,i)=><><span>{step}</span>{i<p.flow.length-1&&<b aria-hidden="true">→</b>}</>)}</div>
+   <ul class="catalog-stack" aria-label={es?'Tecnologías':'Technologies'}>{p.stack.map(tool=><li>{tool}</li>)}</ul>
+   <div class="catalog-links"><a href={`/${lang}/engineering/cases/${p.slug}/`}>{es?'Ver caso técnico':'Read technical case'} ↗</a><a href={evidenceUrl(p)} target="_blank" rel="noopener noreferrer">CI ↗</a><a href={repositoryUrl(p)} target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+ </article>)}
+ </div>
+</section>
+<script>
+ const catalog=document.querySelector('#engineering-catalog');
+ if(catalog){
+  const buttons=Array.from(catalog.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+  const cards=Array.from(catalog.querySelectorAll<HTMLElement>('[data-engineering-project]'));
+  const status=catalog.querySelector<HTMLElement>('#catalog-count');
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const category=button.dataset.categoryFilter;
+    buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    let count=0;
+    cards.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;if(!card.hidden)count++;});
+    if(status)status.textContent=count+' '+status.dataset.label;
+  }));
+ }
+</script>
+<style>
+.catalog{margin-top:70px;padding-top:55px;border-top:2px solid #211c25}.catalog-head{display:grid;grid-template-columns:1.4fr .65fr;gap:45px;align-items:end;margin-bottom:30px}.catalog-kicker{font:700 12px 'DM Mono',monospace;letter-spacing:.09em;color:#95365e}.catalog-head h2{font:900 clamp(48px,7vw,104px)/.94 'DM Sans',sans-serif;letter-spacing:-.075em;margin:10px 0}.catalog-head em{font:italic 500 1em 'Playfair Display',serif;color:#95365e}.catalog-intro{border-left:1px solid #211c25;padding-left:25px}.catalog-intro strong{font:900 68px/.9 'DM Sans',sans-serif;letter-spacing:-.07em}.catalog-intro p{line-height:1.6}.catalog-filters{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0;border-top:1px solid #211c25;border-bottom:1px solid #211c25}.catalog-filters button{background:transparent;border:1px solid #211c25;color:#211c25;padding:9px 12px;cursor:pointer;font-size:13px;font-weight:700}.catalog-filters button[aria-pressed=true]{background:#211c25;color:#f3eee6}.catalog-filters span{margin-left:5px;font:600 11px 'DM Mono',monospace}.catalog-count{font-size:12px;font-weight:600;margin-block:14px}.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.catalog-card{background:#f8f5ee;border:1px solid #211c25;padding:clamp(17px,2vw,27px);display:flex;flex-direction:column;min-width:0}.catalog-card[hidden]{display:none}.catalog-featured{background:#dce8af}.catalog-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:700 10px 'DM Mono',monospace;text-transform:uppercase;border-bottom:1px solid #211c25;padding-bottom:12px}.ci-mark{white-space:nowrap;color:#254b2b}.catalog-card h3{font:900 clamp(25px,2.9vw,41px)/1.02 'DM Sans',sans-serif;letter-spacing:-.05em;margin:20px 0 6px;overflow-wrap:anywhere}.catalog-card h3 a:hover{text-decoration:underline;text-underline-offset:5px}.catalog-card p{font-size:14px;line-height:1.5;margin:7px 0 20px}.catalog-flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:12px 0;border-block:1px solid #a3a891;margin-top:auto}.catalog-flow span{font:600 10px/1.4 'DM Mono',monospace;padding:5px 6px;border:1px solid #777c68}.catalog-flow b{font-size:13px}.catalog-stack{display:flex;flex-wrap:wrap;gap:7px 12px;list-style:none;padding:0;margin:16px 0;font:600 11px 'DM Mono',monospace}.catalog-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:5px;font-size:12px;font-weight:800}.catalog-links a{text-decoration:underline;text-underline-offset:4px}.catalog-links a:first-child{margin-right:auto}@media(max-width:1000px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.catalog-grid,.catalog-head{grid-template-columns:1fr}.catalog-head{gap:20px}.catalog-intro{border-left:0;padding-left:0;display:grid;grid-template-columns:auto 1fr;gap:15px;align-items:center}.catalog-intro strong{font-size:48px}}
+</style>
