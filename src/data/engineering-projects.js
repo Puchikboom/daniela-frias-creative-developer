@@ -904,6 +904,43 @@ export const engineeringProjects = [
   "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/identity-core.yml",
   "demo": "/identity-core/?lang={lang}",
   "featured": true
+},
+{
+  "slug": "orbit-erp",
+  "name": "Orbit ERP",
+  "category": "systems",
+  "stack": [
+    "Node.js 24",
+    "SQLite",
+    "HTTP",
+    "JavaScript"
+  ],
+  "flow": [
+    "Purchase order approval",
+    "Validated partial receipt",
+    "Atomic stock + audit commit"
+  ],
+  "problem": {
+    "en": "Procurement teams must receive physical goods without double counting, losing concurrent edits or exceeding ordered quantities.",
+    "es": "Los equipos de compras necesitan recibir mercancía sin duplicar movimientos, perder cambios concurrentes ni superar las cantidades solicitadas."
+  },
+  "decision": {
+    "en": "An original responsive purchasing workspace shares a pure order state machine with an HTTP/SQLite backend. Immediate transactions, revision checks, integer-cent costs and idempotent commands protect stock and audit records.",
+    "es": "Un espacio de compras original y adaptable comparte una máquina de estados con un backend HTTP/SQLite. Transacciones inmediatas, comprobación de revisiones, costes en centavos y comandos idempotentes protegen inventario y auditoría."
+  },
+  "evidence": {
+    "en": "Five automated tests cover legal transitions, partial receipts, over-receipt rejection, cancellation, integer-cent metrics, persistent restart, concurrent HTTP writes and idempotent replay.",
+    "es": "Cinco pruebas automatizadas cubren transiciones, recepción parcial, rechazo de exceso, cancelación, métricas en centavos, persistencia tras reinicio, solicitudes HTTP concurrentes y repetición idempotente."
+  },
+  "scope": {
+    "en": "Fictional procurement data; one warehouse and one SKU per order. Browser demo uses temporary state; local API persists SQLite. No authentication, tax, payments, general ledger or production deployment.",
+    "es": "Datos ficticios de compras; un almacén y un SKU por orden. La demo usa estado temporal; la API local persiste SQLite. Sin autenticación, impuestos, pagos, libro mayor ni despliegue productivo."
+  },
+  "run": null,
+  "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/orbit-erp",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/orbit-erp.yml",
+  "demo": "/orbit-erp/?lang={lang}",
+  "featured": true
 }
 ];
 export const repositoryUrl = p => p.source ?? 'https://github.com/Puchikboom/'+p.slug;
