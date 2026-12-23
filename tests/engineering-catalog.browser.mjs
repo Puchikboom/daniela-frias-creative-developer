@@ -35,7 +35,7 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),25);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),26);
   await page.locator('[data-category-filter=systems]').click();
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),8);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
@@ -48,11 +48,11 @@ try{
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),25);
+  assert.equal(await page.locator('[data-engineering-project]').count(),26);
   await page.locator('[data-category-filter=systems]').click();
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),8);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),25);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),26);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -307,6 +307,27 @@ try{
   await peer.locator('#revision').filter({hasText:'5'}).waitFor();
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'CollabSpace mobile fits');
   await peer.close();
+  await page.goto(origin+'/identity-core/?lang='+lang);
+  await page.locator('#subject option').first().waitFor({state:'attached'});
+  assert.equal(await page.locator('#active').textContent(),'3');
+  await page.locator('#subject').selectOption('S-106');
+  await page.locator('#action').selectOption('manage');
+  await page.locator('#run').click();
+  assert.equal(await page.locator('#denied').textContent(),'1');
+  assert(await page.locator('#result .deny').isVisible());
+  await page.locator('#subject').selectOption('S-104');
+  await page.locator('#run').click();
+  assert.equal(await page.locator('#allowed').textContent(),'1');
+  await page.locator('[data-session="S-104"]').click();
+  assert.equal(await page.locator('#active').textContent(),'2');
+  await page.locator('#run').click();
+  assert.equal(await page.locator('#denied').textContent(),'2');
+  await page.locator('#filter').selectOption('denied');
+  assert.equal(await page.locator('.event').count(),2);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Identity Core mobile fits');
+  await page.locator('#reset').click();
+  assert.equal(await page.locator('#active').textContent(),'3');
+  assert.equal(await page.locator('.event').count(),0);
   await context.close();
  }
 }finally{

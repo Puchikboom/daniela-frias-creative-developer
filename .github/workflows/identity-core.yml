@@ -1,0 +1,23 @@
+name: Identity Core
+on:
+  push:
+    paths:
+      - 'labs/identity-core/**'
+      - 'public/identity-core/**'
+      - '.github/workflows/identity-core.yml'
+  pull_request:
+    paths:
+      - 'labs/identity-core/**'
+      - 'public/identity-core/**'
+      - '.github/workflows/identity-core.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test labs/identity-core/test.mjs
