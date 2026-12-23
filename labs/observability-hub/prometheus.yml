@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: observability-hub
+    static_configs:
+      - targets: ["hub:8090"]
