@@ -202,7 +202,6 @@ export const showcase=[
   {
     "slug": "automatepro",
     "name": "AutomatePro",
-    "projectNumber": 11,
     "group": "Project management / SaaS dashboard",
     "confirmed": [],
     "suggested": ["React", "TypeScript", "SQL", "TanStack Table"],
