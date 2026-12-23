@@ -779,8 +779,8 @@ export const engineeringProjects = [
     "es": "Tokens acotados, FTS5 parametrizado, orden BM25, umbral de coincidencias e IDs de fuente verificables con endpoint de solo lectura."
   },
   "evidence": {
-    "en": "Six local FastAPI TestClient tests passed: exact citations, abstention, ranking, validation and literal operators. CI workflow is linked.",
-    "es": "Seis pruebas locales FastAPI TestClient aprobadas: citas exactas, abstención, ranking, validación y operadores literales. Flujo CI enlazado."
+    "en": "Six FastAPI TestClient tests cover exact citations, abstention, ranking, validation and literal operators. Main-branch CI passed.",
+    "es": "Seis pruebas FastAPI TestClient cubren citas exactas, abstención, ranking, validación y operadores literales. CI de main aprobada."
   },
   "scope": {
     "en": "Retrieval-only English corpus of five fictional notes. No embeddings, LLM inference, ingestion, auth or production deployment.",
@@ -788,7 +788,7 @@ export const engineeringProjects = [
   },
   "run": null,
   "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/evidence-api",
-  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/evidence-api.yml",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/runs/51120815622",
   "demo": null,
   "featured": false
 }
