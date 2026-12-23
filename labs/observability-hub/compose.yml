@@ -1,0 +1,16 @@
+services:
+  hub:
+    build:
+      context: ../..
+      dockerfile: labs/observability-hub/Dockerfile
+    ports:
+      - "127.0.0.1:8090:8090"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro

@@ -791,6 +791,43 @@ export const engineeringProjects = [
   "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/runs/51120815622",
   "demo": null,
   "featured": false
+},
+{
+  "slug": "observability-hub",
+  "name": "Observability Hub",
+  "category": "systems",
+  "stack": [
+    "Python",
+    "HTTP",
+    "Prometheus",
+    "Docker"
+  ],
+  "flow": [
+    "Gateway HTTP request",
+    "Correlated inventory call",
+    "Trace ring + latency histogram"
+  ],
+  "problem": {
+    "en": "A slow or failing dependency must be distinguishable from a healthy response using measured request evidence.",
+    "es": "Una dependencia lenta o fallida debe distinguirse de una respuesta normal mediante evidencia medida de cada solicitud."
+  },
+  "decision": {
+    "en": "Two loopback HTTP servers, fixed fault scenarios, opaque correlation IDs, bounded trace retention and cumulative latency histograms.",
+    "es": "Dos servidores HTTP locales, escenarios de fallo acotados, identificadores de correlación opacos, retención limitada de trazas e histogramas acumulativos de latencia."
+  },
+  "evidence": {
+    "en": "Three standard-library integration tests exercise real HTTP success, 503, timeout, input validation and bounded traces; the public dashboard contains an actual recorded local run.",
+    "es": "Tres pruebas de integración con biblioteca estándar cubren HTTP real, éxito, 503, timeout, validación y trazas acotadas; el panel público muestra una captura real de la ejecución local."
+  },
+  "scope": {
+    "en": "Two threaded servers in one process, fictional inventory and recorded public view; no production backend, OpenTelemetry collector or Grafana yet.",
+    "es": "Dos servidores con hilos en un proceso, inventario ficticio y vista pública de captura; sin backend productivo, colector OpenTelemetry ni Grafana todavía."
+  },
+  "run": null,
+  "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/observability-hub",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/observability-hub.yml",
+  "demo": "/observability-hub/?lang={lang}",
+  "featured": true
 }
 ];
 export const repositoryUrl = p => p.source ?? 'https://github.com/Puchikboom/'+p.slug;
