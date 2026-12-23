@@ -12,6 +12,7 @@ for(const role of roles){const row=el('tr','');const th=el('th',t(role));th.scop
 function render(){
  $('active').textContent=state.sessions.filter(s=>s.active).length;$('allowed').textContent=state.events.filter(e=>e.allowed).length;$('denied').textContent=state.events.filter(e=>!e.allowed).length;
  const active=state.sessions.filter(s=>s.active).length, allowed=state.events.filter(e=>e.allowed).length, denied=state.events.length-allowed, total=state.events.length;
+ $('session-dot').classList.toggle('off',active===0);
  $('session-summary').textContent=active+' / '+state.sessions.length+' '+t('sessions').toLowerCase();
  $('decisions-total').textContent=total+' '+(es?'solicitudes':'requests');
  $('bar-allow').style.width=(total?allowed/total*100:0)+'%';$('bar-deny').style.width=(total?denied/total*100:0)+'%';
