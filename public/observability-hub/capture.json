@@ -1,0 +1,84 @@
+{
+  "total": 4,
+  "errors": 2,
+  "average_ms": 56.62,
+  "retained": 4,
+  "traces": [
+    {
+      "id": "1ca191d2700a4133ab31c29f7566db38",
+      "scenario": "timeout",
+      "status": 504,
+      "outcome": "timeout",
+      "duration_ms": 120.741,
+      "spans": [
+        {
+          "service": "gateway",
+          "duration_ms": 120.741,
+          "status": 504
+        },
+        {
+          "service": "inventory call",
+          "duration_ms": 120.741,
+          "status": 504
+        }
+      ]
+    },
+    {
+      "id": "943d85676c964f0081aea5cf2ee356c6",
+      "scenario": "error",
+      "status": 503,
+      "outcome": "upstream_error",
+      "duration_ms": 16.425,
+      "spans": [
+        {
+          "service": "gateway",
+          "duration_ms": 16.425,
+          "status": 503
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 15.095,
+          "status": 503
+        }
+      ]
+    },
+    {
+      "id": "c4c31fa5c289450ab96fbd73b95debb0",
+      "scenario": "slow",
+      "status": 200,
+      "outcome": "ok",
+      "duration_ms": 66.943,
+      "spans": [
+        {
+          "service": "gateway",
+          "duration_ms": 66.943,
+          "status": 200
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 65.175,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "id": "cd2eca9356814207898911412d59fb28",
+      "scenario": "healthy",
+      "status": 200,
+      "outcome": "ok",
+      "duration_ms": 22.37,
+      "spans": [
+        {
+          "service": "gateway",
+          "duration_ms": 22.37,
+          "status": 200
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 20.121,
+          "status": 200
+        }
+      ]
+    }
+  ]
+}
