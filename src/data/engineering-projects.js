@@ -829,6 +829,43 @@ export const engineeringProjects = [
   "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/observability-hub.yml",
   "demo": "/observability-hub/?lang={lang}",
   "featured": true
+},
+{
+  "slug": "collabspace",
+  "name": "CollabSpace",
+  "category": "systems",
+  "stack": [
+    "Node.js",
+    "HTTP / SSE",
+    "Web Locks",
+    "JavaScript"
+  ],
+  "flow": [
+    "Document draft",
+    "Revision-checked mutation",
+    "Accepted revision + live update"
+  ],
+  "problem": {
+    "en": "Collaborative editorial work must avoid silently overwriting unsaved drafts when two editors revise the same document.",
+    "es": "El trabajo editorial colaborativo debe evitar sobrescribir borradores sin aviso cuando dos personas editan el mismo documento."
+  },
+  "decision": {
+    "en": "A responsive bilingual editor with explicit save, editable drafts, conflict recovery, comments, and immutable snapshots. A Node HTTP server validates revisions and broadcasts accepted updates through SSE.",
+    "es": "Editor bilingüe y adaptable con guardado explícito, borradores editables, recuperación de conflictos, comentarios y copias históricas. Un servidor HTTP Node valida revisiones y transmite cambios aceptados por SSE."
+  },
+  "evidence": {
+    "en": "Five automated tests cover stale writes, comment resolution, snapshot restoration, field validation, bounded history, and actual concurrent HTTP requests and SSE delivery.",
+    "es": "Cinco pruebas automatizadas cubren escrituras obsoletas, resolución de comentarios, restauración, validación, historial acotado y solicitudes HTTP concurrentes con transmisión SSE real."
+  },
+  "scope": {
+    "en": "Original one-document prototype with synthetic data. Browser demo syncs same-origin tabs via Web Locks and localStorage; local server uses in-memory state. Not rich text, CRDT, authenticated or remotely hosted.",
+    "es": "Prototipo original de un documento con datos ficticios. La demo sincroniza pestañas mediante Web Locks y localStorage; el servidor local guarda en memoria. Sin texto enriquecido, CRDT, autenticación ni hosting del backend."
+  },
+  "run": null,
+  "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/collabspace",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/collabspace.yml",
+  "demo": "/collabspace/?lang={lang}",
+  "featured": true
 }
 ];
 export const repositoryUrl = p => p.source ?? 'https://github.com/Puchikboom/'+p.slug;
