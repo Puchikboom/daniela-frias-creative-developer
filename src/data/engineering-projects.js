@@ -866,6 +866,44 @@ export const engineeringProjects = [
   "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/collabspace.yml",
   "demo": "/collabspace/?lang={lang}",
   "featured": true
+},
+{
+  "slug": "identity-core",
+  "name": "Identity Core",
+  "category": "quality",
+  "stack": [
+    "Node.js",
+    "HTTP",
+    "RBAC",
+    "scrypt",
+    "JavaScript"
+  ],
+  "flow": [
+    "Opaque session",
+    "Server-side role policy",
+    "Access decision + audit"
+  ],
+  "problem": {
+    "en": "Identity tools must communicate why access is denied and prevent revoked sessions from making protected requests.",
+    "es": "Las herramientas de identidad deben explicar por qué se deniega el acceso e impedir solicitudes protegidas con sesiones revocadas."
+  },
+  "decision": {
+    "en": "A distinct dark bilingual policy workspace shares an explicit role matrix with a loopback HTTP API. The server verifies hashed opaque sessions, expiry, ownership, and permissions per request.",
+    "es": "Un espacio oscuro y bilingüe comparte una matriz explícita de roles con una API HTTP local. El servidor verifica sesiones opacas mediante hashes, caducidad, propiedad y permisos en cada solicitud."
+  },
+  "evidence": {
+    "en": "Eight Node test cases and subtests validate fail-closed RBAC, real HTTP sessions, cross-origin rejection, ownership, revocation, expiry, logout and login quota.",
+    "es": "Ocho pruebas y subpruebas Node validan RBAC denegado por defecto, sesiones HTTP reales, rechazo de origen externo, propiedad, revocación, caducidad, cierre y cuota de acceso."
+  },
+  "scope": {
+    "en": "Synthetic browser-only policy simulator; separate loopback HTTP API with public fixture accounts and in-memory state. No production authentication, persistent data, OAuth, MFA or passkeys.",
+    "es": "Simulador de políticas en navegador con datos ficticios; API HTTP local separada, cuentas públicas de prueba y estado en memoria. Sin autenticación productiva, persistencia, OAuth, MFA ni passkeys."
+  },
+  "run": null,
+  "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/identity-core",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/identity-core.yml",
+  "demo": "/identity-core/?lang={lang}",
+  "featured": true
 }
 ];
 export const repositoryUrl = p => p.source ?? 'https://github.com/Puchikboom/'+p.slug;
