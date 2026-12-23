@@ -1,0 +1,252 @@
+{
+  "mode": "offline",
+  "corpus": "Five fictional English operational notes",
+  "cases": 9,
+  "passed": 9,
+  "examples": [
+    {
+      "query": "release regression accessibility",
+      "expected": "release-01",
+      "actual": "release-01",
+      "passed": true,
+      "result": {
+        "status": "answered",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "Every release requires a passing regression suite, an accessibility review and a rollback owner.",
+        "claims": [
+          {
+            "id": "release-01",
+            "quote": "Every release requires a passing regression suite, an accessibility review and a rollback owner."
+          }
+        ],
+        "sources": [
+          {
+            "id": "release-01",
+            "title": "Release checklist",
+            "quote": "Every release requires a passing regression suite, an accessibility review and a rollback owner.",
+            "matched_terms": [
+              "accessibility",
+              "regression",
+              "release"
+            ],
+            "bm25_rank": 1,
+            "vector_rank": 1,
+            "similarity": 0.5959,
+            "fusion_score": 0.03278689
+          }
+        ],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "monthly recovery drill",
+      "expected": "backup-03",
+      "actual": "backup-03",
+      "passed": true,
+      "result": {
+        "status": "answered",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "The backup policy requires a restore exercise every month. Keep the restore results in the operational log.",
+        "claims": [
+          {
+            "id": "backup-03",
+            "quote": "The backup policy requires a restore exercise every month. Keep the restore results in the operational log."
+          }
+        ],
+        "sources": [
+          {
+            "id": "backup-03",
+            "title": "Backup policy",
+            "quote": "The backup policy requires a restore exercise every month. Keep the restore results in the operational log.",
+            "matched_terms": [
+              "exercise",
+              "month",
+              "restore"
+            ],
+            "bm25_rank": null,
+            "vector_rank": 1,
+            "similarity": 0.67161,
+            "fusion_score": 0.01639344
+          }
+        ],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "permissions expiration owner",
+      "expected": "access-05",
+      "actual": "access-05",
+      "passed": true,
+      "result": {
+        "status": "answered",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "Access requests require a named system owner, a documented purpose and an expiry date.",
+        "claims": [
+          {
+            "id": "access-05",
+            "quote": "Access requests require a named system owner, a documented purpose and an expiry date."
+          }
+        ],
+        "sources": [
+          {
+            "id": "access-05",
+            "title": "Access policy",
+            "quote": "Access requests require a named system owner, a documented purpose and an expiry date.",
+            "matched_terms": [
+              "access",
+              "expiry",
+              "owner"
+            ],
+            "bm25_rank": null,
+            "vector_rank": 1,
+            "similarity": 0.53835,
+            "fusion_score": 0.01639344
+          }
+        ],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "incident severity owner",
+      "expected": "incident-02",
+      "actual": "incident-02",
+      "passed": true,
+      "result": {
+        "status": "answered",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "An incident requires a severity assessment, an incident owner and a communication log.",
+        "claims": [
+          {
+            "id": "incident-02",
+            "quote": "An incident requires a severity assessment, an incident owner and a communication log."
+          }
+        ],
+        "sources": [
+          {
+            "id": "incident-02",
+            "title": "Incident handling",
+            "quote": "An incident requires a severity assessment, an incident owner and a communication log.",
+            "matched_terms": [
+              "incident",
+              "owner",
+              "severity"
+            ],
+            "bm25_rank": 1,
+            "vector_rank": 1,
+            "similarity": 0.63359,
+            "fusion_score": 0.03278689
+          }
+        ],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "editor reviewer publication",
+      "expected": "content-04",
+      "actual": "content-04",
+      "passed": true,
+      "result": {
+        "status": "answered",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "An editor drafts content; a reviewer approves it before publication. Revision history is retained.",
+        "claims": [
+          {
+            "id": "content-04",
+            "quote": "An editor drafts content; a reviewer approves it before publication. Revision history is retained."
+          }
+        ],
+        "sources": [
+          {
+            "id": "content-04",
+            "title": "Editorial workflow",
+            "quote": "An editor drafts content; a reviewer approves it before publication. Revision history is retained.",
+            "matched_terms": [
+              "editor",
+              "publication",
+              "reviewer"
+            ],
+            "bm25_rank": 1,
+            "vector_rank": 1,
+            "similarity": 0.5,
+            "fusion_score": 0.03278689
+          }
+        ],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "astronomy planet",
+      "expected": null,
+      "actual": null,
+      "passed": true,
+      "result": {
+        "status": "insufficient_evidence",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "",
+        "claims": [],
+        "sources": [],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "release volcano",
+      "expected": null,
+      "actual": null,
+      "passed": true,
+      "result": {
+        "status": "insufficient_evidence",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "",
+        "claims": [],
+        "sources": [],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "what is the",
+      "expected": null,
+      "actual": null,
+      "passed": true,
+      "result": {
+        "status": "insufficient_evidence",
+        "mode": "offline",
+        "vector_provider": "none",
+        "chat_model": null,
+        "answer": "",
+        "claims": [],
+        "sources": [],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    },
+    {
+      "query": "OR NEAR SELECT",
+      "expected": null,
+      "actual": null,
+      "passed": true,
+      "result": {
+        "status": "insufficient_evidence",
+        "mode": "offline",
+        "vector_provider": "offline-tfidf",
+        "chat_model": null,
+        "answer": "",
+        "claims": [],
+        "sources": [],
+        "notice": "Exact source text only; ranking and abstention are heuristic, not a correctness guarantee."
+      }
+    }
+  ]
+}
