@@ -1,0 +1,23 @@
+name: Orbit ERP
+on:
+  push:
+    paths:
+      - 'labs/orbit-erp/**'
+      - 'public/orbit-erp/**'
+      - '.github/workflows/orbit-erp.yml'
+  pull_request:
+    paths:
+      - 'labs/orbit-erp/**'
+      - 'public/orbit-erp/**'
+      - '.github/workflows/orbit-erp.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test labs/orbit-erp/test.mjs
