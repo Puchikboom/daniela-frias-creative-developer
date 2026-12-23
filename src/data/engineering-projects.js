@@ -757,39 +757,40 @@ export const engineeringProjects = [
 },
 {
   "slug": "evidence-api",
-  "name": "Evidence API",
+  "name": "Evidence AI",
   "category": "ai",
   "stack": [
     "Python",
     "FastAPI",
-    "Pydantic",
-    "SQLite FTS5"
+    "SQLite FTS5",
+    "TF-IDF",
+    "Ollama"
   ],
   "flow": [
     "Validated query",
-    "BM25 + overlap",
-    "Verifiable source excerpts"
+    "BM25 + vector fusion",
+    "Exact citations / abstention"
   ],
   "problem": {
-    "en": "A retrieval-augmented workflow needs a reproducible way to locate evidence and abstain when lexical matches are insufficient.",
-    "es": "Un flujo de recuperación necesita localizar evidencias de forma reproducible y abstenerse cuando las coincidencias léxicas son insuficientes."
+    "en": "Document assistants need to find relevant evidence across wording variations and refuse unsupported answers.",
+    "es": "Los asistentes documentales necesitan encontrar evidencia ante variaciones de lenguaje y rechazar respuestas sin respaldo."
   },
   "decision": {
-    "en": "Bounded literal tokens, parameterized FTS5, BM25 ordering, overlap threshold and exact source IDs verified by a read-only endpoint.",
-    "es": "Tokens acotados, FTS5 parametrizado, orden BM25, umbral de coincidencias e IDs de fuente verificables con endpoint de solo lectura."
+    "en": "Hybrid lexical and vector retrieval, reciprocal rank fusion, coverage gating, and validation of exact quotations. Offline TF-IDF by default; optional loopback Ollama adapter.",
+    "es": "Recuperación híbrida léxica y vectorial, fusión recíproca de rankings, umbral de cobertura y validación de citas exactas. TF-IDF sin conexión; adaptador Ollama local opcional."
   },
   "evidence": {
-    "en": "Six FastAPI TestClient tests cover exact citations, abstention, ranking, validation and literal operators. Main-branch CI passed.",
-    "es": "Seis pruebas FastAPI TestClient cubren citas exactas, abstención, ranking, validación y operadores literales. CI de main aprobada."
+    "en": "14 integration and adapter tests, plus 9/9 cases in a reproducible offline evaluation. Public interactive view replays actual recorded results.",
+    "es": "14 pruebas de integración y adaptador, más 9/9 casos en una evaluación reproducible sin conexión. La vista pública interactiva reproduce resultados registrados."
   },
   "scope": {
-    "en": "Retrieval-only English corpus of five fictional notes. No embeddings, LLM inference, ingestion, auth or production deployment.",
-    "es": "Solo recuperación de cinco notas ficticias en inglés. Sin embeddings, inferencia LLM, ingesta, autenticación ni despliegue productivo."
+    "en": "Five fictional English notes; public view is recorded, not a live API. Optional Ollama inference only tested with mocks; no production backend, authentication or ingestion.",
+    "es": "Cinco notas ficticias en inglés; vista pública grabada, no API en vivo. Inferencia Ollama opcional probada con simulaciones; sin backend productivo, autenticación ni ingesta."
   },
   "run": null,
   "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/evidence-api",
-  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/runs/51120815622",
-  "demo": null,
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/evidence-api.yml",
+  "demo": "/evidence-ai/?lang={lang}",
   "featured": false
 },
 {
