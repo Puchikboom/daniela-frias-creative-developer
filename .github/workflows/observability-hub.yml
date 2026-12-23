@@ -1,0 +1,37 @@
+name: Observability Hub
+on:
+  push:
+    paths:
+      - 'labs/observability-hub/**'
+      - 'public/observability-hub/**'
+      - '.github/workflows/observability-hub.yml'
+  pull_request:
+    paths:
+      - 'labs/observability-hub/**'
+      - 'public/observability-hub/**'
+      - '.github/workflows/observability-hub.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s labs/observability-hub -v
+      - run: docker compose -f labs/observability-hub/compose.yml up -d --build
+      - name: Verify containerized HTTP and scrape
+        run: |
+          set -eu
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8090/health && break; sleep 1; done
+          curl -fsS -H 'Content-Type: application/json' -d '{"scenario":"healthy"}' http://127.0.0.1:8090/api/run
+          curl -fsS http://127.0.0.1:8090/metrics | grep 'hub_requests_total'
+          for i in $(seq 1 30); do
+            if curl -fsSG --data-urlencode 'query=hub_requests_total' http://127.0.0.1:9090/api/v1/query | grep -q 'healthy'; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - if: always()
+        run: docker compose -f labs/observability-hub/compose.yml down -v
