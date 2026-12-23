@@ -12,6 +12,8 @@ try{
  for(const lang of ['en','es']){
   const context=await browser.newContext({viewport:{width:390,height:844}});
   const page=await context.newPage();
+  await page.goto(origin+'/'+lang+'/');
+  assert.match(await page.locator('.engineering-spotlight p').textContent(),/28/);
   await page.goto(origin+'/'+lang+'/work/');
   const visualSlugs=['lunaria','threadlab','synova','vinewinner','herb-agency','shuttleflow','fitonist','lintas','automatepro','collaborative-board','carelink'];
   assert.equal(await page.locator('[data-work-card]').count(),11);
@@ -310,6 +312,8 @@ try{
   await page.goto(origin+'/identity-core/?lang='+lang);
   await page.locator('#subject option').first().waitFor({state:'attached'});
   assert.equal(await page.locator('#active').textContent(),'3');
+  assert.equal(await page.locator('#bar-allow').evaluate(e=>e.style.width),'0%');
+  assert.equal(await page.locator('#bar-deny').evaluate(e=>e.style.width),'0%');
   await page.locator('#subject').selectOption('S-106');
   await page.locator('#action').selectOption('manage');
   await page.locator('#run').click();
@@ -318,13 +322,20 @@ try{
   await page.locator('#subject').selectOption('S-104');
   await page.locator('#run').click();
   assert.equal(await page.locator('#allowed').textContent(),'1');
+  assert.equal(await page.locator('#bar-allow').evaluate(e=>e.style.width),'50%');
+  assert.equal(await page.locator('#bar-deny').evaluate(e=>e.style.width),'50%');
   await page.locator('[data-session="S-104"]').click();
   assert.equal(await page.locator('#active').textContent(),'2');
   await page.locator('#run').click();
   assert.equal(await page.locator('#denied').textContent(),'2');
   await page.locator('#filter').selectOption('denied');
   assert.equal(await page.locator('.event').count(),2);
+  assert.equal(await page.locator('.session.inactive').count(),1);
+  assert.equal(await page.locator('.event-index').first().textContent(),'#003');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Identity Core mobile fits');
+  await page.setViewportSize({width:1360,height:900});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Identity Core desktop fits');
+  await page.setViewportSize({width:390,height:844});
   await page.locator('#reset').click();
   assert.equal(await page.locator('#active').textContent(),'3');
   assert.equal(await page.locator('.event').count(),0);
