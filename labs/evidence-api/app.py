@@ -1,4 +1,4 @@
-"""Read-only evidence retrieval over a small fictional corpus; no model or network."""
+"""Evidence API baseline plus optional citation-constrained hybrid retrieval."""
 import re
 import sqlite3
 import unicodedata
@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 
-app = FastAPI(title="Evidence API", version="0.1.0", description="Local retrieval-only evidence service. No generated answers.")
+app = FastAPI(title="Evidence API", version="0.2.0", description="Local evidence retrieval and exact-source answers; optional Ollama adapter.")
 DOCUMENTS = (
     ("release-01", "Release checklist", "Every release requires a passing regression suite, an accessibility review and a rollback owner."),
     ("incident-02", "Incident handling", "An incident requires a severity assessment, an incident owner and a communication log."),
@@ -81,3 +81,19 @@ def document(document_id: str):
 @app.post("/retrieve", response_model=Retrieval)
 def search(request: Query):
     return retrieve(request.query, request.limit)
+
+
+# Backwards-compatible retrieval baseline; new hybrid endpoint is separately opt-in.
+from rag import AnswerRequest, ModelUnavailable, answer
+
+@app.post("/answer")
+def synthesize(request: AnswerRequest):
+    try:
+        return answer(request)
+    except ModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+@app.get("/capabilities")
+def capabilities():
+    return {"modes":["offline","ollama"],"offline":"BM25 + TF-IDF; exact source extraction",
+            "ollama":"optional local embeddings + constrained quote selection"}
