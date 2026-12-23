@@ -35,7 +35,7 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),27);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),28);
   await page.locator('[data-category-filter=systems]').click();
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),9);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
@@ -48,11 +48,11 @@ try{
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),27);
+  assert.equal(await page.locator('[data-engineering-project]').count(),28);
   await page.locator('[data-category-filter=systems]').click();
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),9);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),27);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),28);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -353,6 +353,26 @@ try{
   await page.locator('#reset').click();
   assert.equal(await page.locator('#low').textContent(),'2');
   assert.equal(await page.locator('#order-rows tr').count(),3);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(origin+'/academy-os/?lang='+lang);
+  await page.locator('[data-lesson="observe"]').waitFor();
+  assert(await page.locator('[data-lesson="map"]').isDisabled());
+  assert(await page.locator('#assessment').isDisabled());
+  for(let i=0;i<3;i++)await page.locator('#complete').click();
+  assert.equal(await page.locator('#percent').textContent(),'100%');
+  await page.locator('#complete').click();
+  assert(await page.locator('#status').textContent());
+  for(const [i,v] of [0,0,0].entries())await page.locator('input[name=q'+i+'][value="'+v+'"]').check();
+  await page.locator('#complete').click();
+  assert.match(await page.locator('#status').textContent(),/1\/3/);
+  for(const [i,v] of [1,0,2].entries())await page.locator('input[name=q'+i+'][value="'+v+'"]').check();
+  await page.locator('#complete').click();
+  assert(await page.locator('.success').isVisible());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Academy mobile fits');
+  await page.setViewportSize({width:1360,height:900});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Academy desktop fits');
+  await page.locator('#reset').click();
+  assert.equal(await page.locator('#percent').textContent(),'0%');
   await context.close();
  }
 }finally{

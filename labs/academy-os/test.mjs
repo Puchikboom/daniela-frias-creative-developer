@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {seed,step,progress,lessons} from '../../public/academy-os/model.mjs';
+import {createAcademy} from './server.mjs';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const cmd=(s,type,extra={})=>step(s,{version:s.version,type,...extra});
+const finish=()=>lessons.reduce((s,l)=>cmd(s,'lesson',{id:l.id}),seed());
+test('prerequisites and duplicate lesson completion',()=>{let s=seed();assert.throws(()=>cmd(s,'lesson',{id:'map'}),/locked/);s=cmd(s,'lesson',{id:'observe'});assert.equal(cmd(s,'lesson',{id:'observe'}),s);assert.equal(progress(s).percent,33);assert.throws(()=>step(s,{type:'lesson',id:'map',version:0}),/conflict/);});
+test('assessment unlocks only after all lessons',()=>{assert.throws(()=>cmd(seed(),'quiz',{answers:[1,0,2]}),/locked/);assert(progress(finish()).unlocked);});
+test('server grading ignores supplied result and permits retry',()=>{let s=finish();s=cmd(s,'quiz',{answers:[0,0,0],passed:true,score:3});assert.equal(s.passed,false);assert.equal(s.attempts[0].score,1);s=cmd(s,'quiz',{answers:[1,0,2]});assert(s.passed);assert.throws(()=>cmd(s,'quiz',{answers:[1,0,2]}),/completed/);});
+test('invalid answers cannot change state',()=>{for(const answers of [[1,0],[1,0,3],[1,'0',2]])assert.throws(()=>cmd(finish(),'quiz',{answers}),/invalid/);});
+test('HTTP concurrent revisions, invalid origin and persistent restart',async()=>{const dir=await mkdtemp(join(tmpdir(),'academy-'));const path=join(dir,'db.sqlite');let server;const start=async()=>{server=createAcademy(path);await new Promise(r=>server.listen(0,'127.0.0.1',r));return 'http://127.0.0.1:'+server.address().port+'/progress';};const stop=()=>new Promise(r=>server.close(r));try{let url=await start();const post=(body,headers={})=>fetch(url,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)});const payload={type:'lesson',id:'observe',version:0};assert.equal((await post(payload,{origin:'https://example.test'})).status,403);const results=await Promise.all([post(payload),post(payload)]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);await stop();url=await start();assert.equal((await (await fetch(url)).json()).version,1);assert.equal((await post({version:1,type:'lesson',id:'test'})).status,422);assert.equal((await post({version:1,type:'lesson',id:'map'})).status,200);}finally{if(server?.listening)await stop();await rm(dir,{recursive:true,force:true});}});

@@ -941,6 +941,43 @@ export const engineeringProjects = [
   "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/orbit-erp.yml",
   "demo": "/orbit-erp/?lang={lang}",
   "featured": true
+},
+{
+  "slug": "academy-os",
+  "name": "Academy OS",
+  "category": "web",
+  "stack": [
+    "Node.js 24",
+    "SQLite",
+    "JavaScript",
+    "CSS"
+  ],
+  "flow": [
+    "Sequential learning",
+    "Assessment gating",
+    "Server grading + revision check"
+  ],
+  "problem": {
+    "en": "Learners need a clear progression through lessons and a meaningful assessment without bypassing prerequisites.",
+    "es": "El alumnado necesita una progresión clara y una evaluación que respete los prerrequisitos."
+  },
+  "decision": {
+    "en": "An original editorial learning studio shares a pure progression model with a persistent HTTP/SQLite API. The server grades submissions and rejects stale revisions.",
+    "es": "Un estudio de aprendizaje editorial comparte un modelo de progresión con una API HTTP/SQLite persistente. El servidor evalúa respuestas y rechaza revisiones obsoletas."
+  },
+  "evidence": {
+    "en": "Five automated tests cover prerequisites, duplicate lesson completion, assessment retries, validation, concurrent HTTP writes and persistence after restart.",
+    "es": "Cinco pruebas cubren prerrequisitos, lecciones duplicadas, reintentos, validación, solicitudes concurrentes y persistencia tras reinicio."
+  },
+  "scope": {
+    "en": "Fictional course, single learner, temporary browser demo separate from loopback API. No production LMS, authentication, SCORM or multi-user isolation.",
+    "es": "Curso ficticio, un alumno, demo temporal separada de la API local. Sin LMS productivo, autenticación, SCORM ni aislamiento multiusuario."
+  },
+  "run": null,
+  "source": "https://github.com/Puchikboom/daniela-frias-creative-developer/tree/main/labs/academy-os",
+  "verification": "https://github.com/Puchikboom/daniela-frias-creative-developer/actions/workflows/academy-os.yml",
+  "demo": "/academy-os/?lang={lang}",
+  "featured": true
 }
 ];
 export const repositoryUrl = p => p.source ?? 'https://github.com/Puchikboom/'+p.slug;
