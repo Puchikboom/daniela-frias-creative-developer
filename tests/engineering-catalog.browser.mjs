@@ -34,24 +34,24 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),23);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),24);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),7);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.locator('[data-filter=concept]').click();
   assert.equal(await page.locator('[data-filter=concept]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-filter=all]').getAttribute('aria-pressed'),'false');
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),7);
   await page.locator('[data-filter=all]').click();
   assert.equal(await page.locator('[data-filter=all]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),23);
+  assert.equal(await page.locator('[data-engineering-project]').count(),24);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),7);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),23);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),24);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -265,6 +265,15 @@ try{
    await page.goto(origin+'/'+lang+'/engineering/cases/'+slug+'/');
    assert(await page.locator('.case-hero h1').isVisible());
   }
+  await page.goto(origin+'/observability-hub/?lang='+lang);
+  await page.locator('.trace').first().waitFor();
+  assert.equal(await page.locator('.trace').count(),4);
+  assert.equal(await page.locator('#total').textContent(),'4');
+  assert.equal(await page.locator('#errors').textContent(),'2');
+  await page.locator('#filter').selectOption('error');
+  assert.equal(await page.locator('.trace').count(),2);
+  assert(await page.locator('#run-controls').isHidden());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Observability Hub mobile fits');
   await page.close();
  }
 }finally{
