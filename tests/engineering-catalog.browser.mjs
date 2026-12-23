@@ -14,6 +14,21 @@ try{
   await page.goto(origin+'/'+lang+'/work/');
   const visualSlugs=['lunaria','threadlab','synova','vinewinner','herb-agency','shuttleflow','fitonist','lintas','automatepro','collaborative-board','carelink'];
   assert.equal(await page.locator('[data-work-card]').count(),11);
+  const numbers=await page.locator('[data-work-card] .new-card-bottom > span').allTextContents();
+  assert.deepEqual(numbers.map(n=>n.split(' / ')[0]),Array.from({length:11},(_,i)=>String(i+1).padStart(2,'0')));
+  const routes=await page.locator('[data-work-card], #mobile-projects a, [data-engineering-project] a').evaluateAll(links=>[...new Set(links.map(a=>a.href).filter(href=>new URL(href).origin===location.origin))]);
+  const assets=await page.locator('[data-work-card] img').evaluateAll(images=>[...new Set(images.map(img=>img.src))]);
+  for(const url of routes){
+    const response=await page.request.get(url);
+    assert(response.ok(),'Internal route '+url+' returned '+response.status());
+    assert.match(response.headers()['content-type']??'',/text\/html/,url);
+  }
+  for(const url of assets){
+    const response=await page.request.head(url);
+    assert(response.ok(),'Preview image '+url+' returned '+response.status());
+    assert.match(response.headers()['content-type']??'',/^image\//,url);
+  }
+  console.log(lang+': '+routes.length+' internal routes and '+assets.length+' preview images verified');
   for(const slug of visualSlugs){
     const card=page.locator('[data-work-card][href="/'+lang+'/work/'+slug+'/"]');
     assert.equal(await card.count(),1);
@@ -24,8 +39,11 @@ try{
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.locator('[data-filter=concept]').click();
+  assert.equal(await page.locator('[data-filter=concept]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-filter=all]').getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('[data-engineering-project]:visible').count(),6);
   await page.locator('[data-filter=all]').click();
+  assert.equal(await page.locator('[data-filter=all]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
