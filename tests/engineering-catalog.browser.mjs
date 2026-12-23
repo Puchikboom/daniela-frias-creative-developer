@@ -10,7 +10,8 @@ try{
  assert(ready,'Preview started');
  browser=await chromium.launch();
  for(const lang of ['en','es']){
-  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();
   await page.goto(origin+'/'+lang+'/work/');
   const visualSlugs=['lunaria','threadlab','synova','vinewinner','herb-agency','shuttleflow','fitonist','lintas','automatepro','collaborative-board','carelink'];
   assert.equal(await page.locator('[data-work-card]').count(),11);
@@ -306,7 +307,7 @@ try{
   await peer.locator('#revision').filter({hasText:'5'}).waitFor();
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'CollabSpace mobile fits');
   await peer.close();
-  await page.close();
+  await context.close();
  }
 }finally{
  await browser?.close();
