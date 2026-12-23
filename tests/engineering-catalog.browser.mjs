@@ -274,6 +274,15 @@ try{
   assert.equal(await page.locator('.trace').count(),2);
   assert(await page.locator('#run-controls').isHidden());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Observability Hub mobile fits');
+  await page.goto(origin+'/evidence-ai/?lang='+lang);
+  await page.locator('.example').first().waitFor();
+  assert.equal(await page.locator('.example').count(),9);
+  assert.equal(await page.locator('#passed').textContent(),'9/9');
+  await page.locator('.example').nth(1).click();
+  assert.match(await page.locator('#detail').textContent(),/backup-03/);
+  await page.locator('.example').nth(5).click();
+  assert(await page.locator('.answer.abstain').isVisible());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Evidence AI mobile fits');
   await page.close();
  }
 }finally{
