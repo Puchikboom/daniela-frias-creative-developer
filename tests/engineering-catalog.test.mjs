@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {engineeringProjects,repositoryUrl,evidenceUrl} from '../src/data/engineering-projects.js';
 import {initialWorkflow,workflowStep,initialOutbox,outboxStep} from '../src/data/engineering-simulation.mjs';
-test('catalogue has 26 distinct and bilingual cases',()=>{
- assert.equal(engineeringProjects.length,26);assert.equal(new Set(engineeringProjects.map(p=>p.slug)).size,26);
+test('catalogue has 27 distinct and bilingual cases',()=>{
+ assert.equal(engineeringProjects.length,27);assert.equal(new Set(engineeringProjects.map(p=>p.slug)).size,27);
  for(const p of engineeringProjects){for(const key of ['problem','decision','evidence','scope'])for(const lang of ['en','es'])assert(p[key][lang].length>10);assert(p.flow.length===3);assert(repositoryUrl(p).startsWith('https://github.com/Puchikboom/'));assert(evidenceUrl(p).includes('/actions'));}
 });
 test('stale decision cannot change accepted transition',()=>{
