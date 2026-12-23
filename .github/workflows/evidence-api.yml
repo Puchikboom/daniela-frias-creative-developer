@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'labs/evidence-api/**'
+      - 'public/evidence-ai/**'
       - '.github/workflows/evidence-api.yml'
   pull_request:
     paths:
       - 'labs/evidence-api/**'
+      - 'public/evidence-ai/**'
       - '.github/workflows/evidence-api.yml'
 permissions:
   contents: read
@@ -23,3 +25,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v
+      - run: python evaluate.py --check
