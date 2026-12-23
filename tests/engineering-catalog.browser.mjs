@@ -10,7 +10,8 @@ try{
  assert(ready,'Preview started');
  browser=await chromium.launch();
  for(const lang of ['en','es']){
-  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();
   await page.goto(origin+'/'+lang+'/work/');
   const visualSlugs=['lunaria','threadlab','synova','vinewinner','herb-agency','shuttleflow','fitonist','lintas','automatepro','collaborative-board','carelink'];
   assert.equal(await page.locator('[data-work-card]').count(),11);
@@ -34,24 +35,24 @@ try{
     assert.equal(await card.count(),1);
     assert(await card.locator('img').getAttribute('src'),'Original image retained: '+slug);
   }
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),24);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),25);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),7);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),8);
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.locator('[data-filter=concept]').click();
   assert.equal(await page.locator('[data-filter=concept]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-filter=all]').getAttribute('aria-pressed'),'false');
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),7);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),8);
   await page.locator('[data-filter=all]').click();
   assert.equal(await page.locator('[data-filter=all]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-work-card]:visible').count(),11);
   await page.goto(origin+'/'+lang+'/engineering/');
   await page.locator('#engineering-catalog').waitFor();
-  assert.equal(await page.locator('[data-engineering-project]').count(),24);
+  assert.equal(await page.locator('[data-engineering-project]').count(),25);
   await page.locator('[data-category-filter=systems]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),7);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),8);
   await page.locator('[data-category-filter=all]').click();
-  assert.equal(await page.locator('[data-engineering-project]:visible').count(),24);
+  assert.equal(await page.locator('[data-engineering-project]:visible').count(),25);
   await page.locator('[data-engineering-project] h3 a').first().click();
   await page.waitForURL('**/engineering/cases/enterprise-core/');
   await page.locator('[data-action=submitted]').click();
@@ -283,7 +284,30 @@ try{
   await page.locator('.example').nth(5).click();
   assert(await page.locator('.answer.abstain').isVisible());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Evidence AI mobile fits');
-  await page.close();
+  await page.goto(origin+'/collabspace/?lang='+lang);
+  await page.locator('#revision').filter({hasText:'1'}).waitFor();
+  const peer=await page.context().newPage();
+  await peer.goto(origin+'/collabspace/?lang='+lang);
+  await peer.locator('#revision').filter({hasText:'1'}).waitFor();
+  await page.locator('#title').fill('Edited by A');
+  await peer.locator('#title').fill('Unsaved draft B');
+  await page.locator('#save').click();
+  await peer.locator('#conflict').waitFor();
+  assert.equal(await peer.locator('#title').inputValue(),'Unsaved draft B');
+  assert(await peer.locator('#save').isDisabled());
+  await peer.locator('#reload').click();
+  assert.equal(await peer.locator('#title').inputValue(),'Edited by A');
+  await peer.locator('#comment').fill('Review contrast');
+  await peer.locator('#post').click();
+  await page.locator('#comments').getByText('Review contrast').waitFor();
+  await page.locator('#comments button').click();
+  await peer.locator('.comment.resolved').waitFor();
+  await page.locator('#history-tab').click();
+  await page.locator('#history button').last().click();
+  await peer.locator('#revision').filter({hasText:'5'}).waitFor();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'CollabSpace mobile fits');
+  await peer.close();
+  await context.close();
  }
 }finally{
  await browser?.close();
